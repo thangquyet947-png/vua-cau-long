@@ -379,6 +379,46 @@ body .box h2{font-style:normal;-webkit-text-stroke:0;text-shadow:none;color:#fde
 .ath i svg,.avatar svg,.flag svg{width:100%;height:100%;display:block}
 .ath .fbadge,.avatar .fbadge{position:absolute;right:2px;bottom:1px;font-size:.85rem;line-height:1;filter:drop-shadow(0 1px 2px #000a)}
 
+
+/* ==================== BẢNG TỈ SỐ KIỂU PURE BADMINTON (GỌN) ==================== */
+body .hud{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;padding:5px 8px;background:linear-gradient(180deg,rgba(6,10,20,.82),transparent);border-bottom:0;box-shadow:none;z-index:4}
+.pb-board{display:flex;flex-direction:column;background:rgba(12,22,30,.88);border:1px solid rgba(148,163,184,.24);border-radius:4px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.4);min-width:165px;max-width:250px}
+.pb-row{display:grid;grid-template-columns:18px minmax(64px,1fr) 12px auto 24px;align-items:center;gap:4px;padding:2px 3px 2px 5px;height:21px;border-bottom:1px solid rgba(255,255,255,.07)}
+.pb-row:last-child{border-bottom:0}
+.pb-flag{font-size:.82rem;line-height:1;display:grid;place-items:center}
+.pb-name{font-size:.66rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1f5f9}
+.pb-srv{font-size:.58rem;color:#38bdf8;opacity:0;text-align:center;transition:opacity .12s}
+.pb-srv.on{opacity:1}
+.pb-sets{display:flex;gap:2px;align-items:center}
+.pb-set{min-width:17px;height:16px;padding:0 3px;display:grid;place-items:center;background:#1a2e3a;color:#cbd5e1;font-size:.64rem;font-weight:800;border-radius:2px;font-variant-numeric:tabular-nums}
+.pb-set.win{background:#155e4b;color:#fde047}
+.pb-pts{width:24px;height:16px;display:grid;place-items:center;background:#f8fafc;color:#0f172a;font-size:.72rem;font-weight:900;border-radius:2px;font-variant-numeric:tabular-nums}
+.hud .mid{display:flex;align-items:center;gap:4px;align-self:flex-start}
+.hud .mid button{width:26px;height:26px;padding:0;border-radius:6px;font-size:.75rem;background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.2);box-shadow:none}
+#info{font-size:.58rem;color:#cbd5e1;text-align:center;min-width:56px;font-weight:700;line-height:1.2;background:rgba(12,22,30,.75);padding:3px 6px;border-radius:4px;border:1px solid rgba(148,163,184,.18)}
+.pb-stam{display:flex;flex-direction:column;gap:3px;background:rgba(12,22,30,.84);border:1px solid rgba(148,163,184,.22);border-radius:4px;padding:3px 6px;min-width:112px;max-width:150px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.pb-srow{display:flex;flex-direction:column;gap:1px}
+.pb-srow .snm{font-size:.54rem;font-weight:800;color:#cbd5e1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.pb-stam .bar{height:4px;margin-top:0;background:#091017;border-radius:2px;transform:none}
+.pb-stam .bar i{border-radius:2px;background:#34d399}
+.pb-stam .bar.power{height:2px}
+.pb-stam .bar.power i{background:#a78bfa}
+.pb-stam .bar.power.full i{background:#fde047}
+.bwf-gp{display:inline-block;margin-top:1px;padding:0 5px;border-radius:99px;background:#e11d48;color:#fff;font-size:.5rem;font-weight:900;letter-spacing:.05em;animation:blink .6s infinite alternate}
+.bwf-gp.mp{background:#f59e0b;color:#111827}
+@media (max-width:600px){
+  body .hud{padding:4px 5px;gap:4px}
+  .pb-board{min-width:142px}
+  .pb-row{grid-template-columns:16px minmax(48px,1fr) 10px auto 20px;gap:3px;height:19px;padding:1px 2px 1px 4px}
+  .pb-name{font-size:.6rem}
+  .pb-set{min-width:15px;height:14px;font-size:.58rem}
+  .pb-pts{width:20px;height:14px;font-size:.66rem}
+  .pb-stam{min-width:84px;padding:3px 5px}
+  .pb-srow .snm{font-size:.5rem}
+  .hud .mid button{width:24px;height:24px;font-size:.7rem}
+  #info{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -437,9 +477,15 @@ body .box h2{font-style:normal;-webkit-text-stroke:0;text-shadow:none;color:#fde
 
 <section id="match" class="screen">
  <div class="hud">
-  <div class="side"><span class="flag" id="f0"></span><div class="who"><div id="n0"></div><div class="bar"><i id="e0"></i></div><div class="bar power" id="p0"><i></i></div></div><div class="score" id="s0">0</div></div>
+  <div class="pb-board">
+   <div class="pb-row"><span class="pb-flag" id="f0"></span><span class="pb-name" id="n0"></span><span class="pb-srv" id="sv0" title="Giao cầu">◀</span><div class="pb-sets" id="sets0"></div><div class="pb-pts" id="s0">0</div></div>
+   <div class="pb-row"><span class="pb-flag" id="f1"></span><span class="pb-name" id="n1"></span><span class="pb-srv" id="sv1" title="Giao cầu">◀</span><div class="pb-sets" id="sets1"></div><div class="pb-pts" id="s1">0</div></div>
+  </div>
   <div class="mid"><button id="mute" aria-label="Âm thanh">🔊</button><div id="info"></div><button id="pause" aria-label="Tạm dừng">⏸</button></div>
-  <div class="side r"><span class="flag" id="f1"></span><div class="who"><div id="n1"></div><div class="bar"><i id="e1"></i></div><div class="bar power" id="p1"><i></i></div></div><div class="score" id="s1">0</div></div>
+  <div class="pb-stam">
+   <div class="pb-srow"><span class="snm" id="rn0"></span><div class="bar"><i id="e0"></i></div><div class="bar power" id="p0"><i></i></div></div>
+   <div class="pb-srow"><span class="snm" id="rn1"></span><div class="bar"><i id="e1"></i></div><div class="bar power" id="p1"><i></i></div></div>
+  </div>
  </div>
  <div class="tut" id="tut"><div aria-live="polite"><b id="tutT"></b><span id="tutB"></span></div><button id="tutSkip">Bỏ qua bước ›</button></div>
  <div class="stage"><canvas id="cv"></canvas></div>
@@ -889,6 +935,108 @@ body .box h2{font-style:normal;-webkit-text-stroke:0;text-shadow:none;color:#fde
           stats: { smash: 96, speed: 94, net: 93, defense: 92, jump: 95 },
           ai: { smashProb: 0.55, dropProb: 0.27, clearProb: 0.18, jumpRate: 0.84, aggro: 0.94 }
         }
+      ,
+        // ==================== 100 BWF WORLD RANKING ATHLETES ====================
+        {"id": "bwf_ms_01", "name": "Kunlavut Vitidsarn", "code": "THA • VITIDSARN", "flag": "🇹🇭", "country": "Thái Lan", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#1 BWF)", "style": "Hạng #1 BWF (91,585 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#01", "shirtColor": "#1d4ed8", "shortsColor": "#0f172a", "trimColor": "#ef4444", "hairColor": "#090d16", "stats": {"smash": 99, "speed": 98, "net": 96, "defense": 97, "jump": 99}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.93}},
+        {"id": "bwf_ms_02", "name": "Christo Popov", "code": "FRA • POPOV", "flag": "🇫🇷", "country": "Pháp", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#2 BWF)", "style": "Hạng #2 BWF (89,932 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#02", "shirtColor": "#2563eb", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#d97706", "stats": {"smash": 98, "speed": 97, "net": 95, "defense": 96, "jump": 98}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.92}},
+        {"id": "bwf_ms_03", "name": "Anders Antonsen", "code": "DEN • ANTONSEN", "flag": "🇩🇰", "country": "Đan Mạch", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#3 BWF)", "style": "Hạng #3 BWF (88,305 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#03", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#ffffff", "hairColor": "#090d16", "stats": {"smash": 97, "speed": 96, "net": 94, "defense": 95, "jump": 97}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.92}},
+        {"id": "bwf_ms_04", "name": "Victor Lai", "code": "CAN • LAI", "flag": "🇨🇦", "country": "Canada", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#4 BWF)", "style": "Hạng #4 BWF (84,245 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#04", "shirtColor": "#ef4444", "shortsColor": "#0f172a", "trimColor": "#ffffff", "hairColor": "#090d16", "stats": {"smash": 97, "speed": 96, "net": 94, "defense": 95, "jump": 97}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.91}},
+        {"id": "bwf_ms_05", "name": "Chou Tien Chen", "code": "TPE • CHEN", "flag": "🇹🇼", "country": "Đài Bắc TH", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#5 BWF)", "style": "Hạng #5 BWF (82,230 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#05", "shirtColor": "#0284c7", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 96, "speed": 95, "net": 93, "defense": 94, "jump": 96}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.9}},
+        {"id": "bwf_ms_06", "name": "Alex Lanier", "code": "FRA • LANIER", "flag": "🇫🇷", "country": "Pháp", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#6 BWF)", "style": "Hạng #6 BWF (81,565 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#06", "shirtColor": "#2563eb", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#d97706", "stats": {"smash": 95, "speed": 94, "net": 92, "defense": 93, "jump": 95}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.89}},
+        {"id": "bwf_ms_07", "name": "Shi Yu Qi", "code": "CHN • QI", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#7 BWF)", "style": "Hạng #7 BWF (79,525 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#07", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 94, "speed": 93, "net": 91, "defense": 92, "jump": 94}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.88}},
+        {"id": "bwf_ms_08", "name": "Jonatan Christie", "code": "INA • CHRISTIE", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#8 BWF)", "style": "Hạng #8 BWF (78,631 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#08", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 93, "speed": 92, "net": 90, "defense": 91, "jump": 93}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.88}},
+        {"id": "bwf_ms_09", "name": "Kodai Naraoka", "code": "JPN • NARAOKA", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#9 BWF)", "style": "Hạng #9 BWF (75,590 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#09", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 93, "speed": 92, "net": 90, "defense": 91, "jump": 93}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.87}},
+        {"id": "bwf_ms_10", "name": "Alwi Farhan", "code": "INA • FARHAN", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#10 BWF)", "style": "Hạng #10 BWF (74,069 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#10", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 92, "speed": 91, "net": 89, "defense": 90, "jump": 92}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.86}},
+        {"id": "bwf_ms_11", "name": "Lakshya Sen", "code": "IND • SEN", "flag": "🇮🇳", "country": "Ấn Độ", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#11 BWF)", "style": "Hạng #11 BWF (70,123 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#11", "shirtColor": "#2563eb", "shortsColor": "#0f172a", "trimColor": "#f97316", "hairColor": "#090d16", "stats": {"smash": 91, "speed": 90, "net": 88, "defense": 89, "jump": 91}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.85}},
+        {"id": "bwf_ms_12", "name": "Loh Kean Yew", "code": "SGP • YEW", "flag": "🇸🇬", "country": "Singapore", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#12 BWF)", "style": "Hạng #12 BWF (69,020 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#12", "shirtColor": "#e11d48", "shortsColor": "#0f172a", "trimColor": "#ffffff", "hairColor": "#090d16", "stats": {"smash": 90, "speed": 89, "net": 87, "defense": 88, "jump": 90}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.84}},
+        {"id": "bwf_ms_13", "name": "Toma Junior Popov", "code": "FRA • POPOV", "flag": "🇫🇷", "country": "Pháp", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#13 BWF)", "style": "Hạng #13 BWF (66,047 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#13", "shirtColor": "#2563eb", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#090d16", "stats": {"smash": 90, "speed": 89, "net": 87, "defense": 88, "jump": 90}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.84}},
+        {"id": "bwf_ms_14", "name": "Lin Chun-Yi", "code": "TPE • CHUN-YI", "flag": "🇹🇼", "country": "Đài Bắc TH", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#14 BWF)", "style": "Hạng #14 BWF (63,484 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#14", "shirtColor": "#0284c7", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 89, "speed": 88, "net": 86, "defense": 87, "jump": 89}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.83}},
+        {"id": "bwf_ms_15", "name": "Koki Watanabe", "code": "JPN • WATANABE", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#15 BWF)", "style": "Hạng #15 BWF (62,700 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#15", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 88, "speed": 87, "net": 85, "defense": 86, "jump": 88}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.82}},
+        {"id": "bwf_ms_16", "name": "Yushi Tanaka", "code": "JPN • TANAKA", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#16 BWF)", "style": "Hạng #16 BWF (60,025 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#16", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 87, "speed": 86, "net": 84, "defense": 85, "jump": 87}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.82}},
+        {"id": "bwf_ms_17", "name": "Li Shi Feng", "code": "CHN • FENG", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#17 BWF)", "style": "Hạng #17 BWF (57,383 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#17", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 86, "speed": 85, "net": 83, "defense": 84, "jump": 86}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.82}},
+        {"id": "bwf_ms_18", "name": "Panitchaphon Teeraratsakul", "code": "THA • TEERARATSAKUL", "flag": "🇹🇭", "country": "Thái Lan", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#18 BWF)", "style": "Hạng #18 BWF (57,295 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#18", "shirtColor": "#1d4ed8", "shortsColor": "#0f172a", "trimColor": "#ef4444", "hairColor": "#090d16", "stats": {"smash": 86, "speed": 85, "net": 83, "defense": 84, "jump": 86}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.82}},
+        {"id": "bwf_ms_19", "name": "Lee Cheuk Yiu", "code": "HKG • YIU", "flag": "🇭🇰", "country": "Hồng Kông", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#19 BWF)", "style": "Hạng #19 BWF (56,863 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#19", "shirtColor": "#be123c", "shortsColor": "#0f172a", "trimColor": "#ffffff", "hairColor": "#090d16", "stats": {"smash": 85, "speed": 84, "net": 82, "defense": 83, "jump": 85}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.82}},
+        {"id": "bwf_ms_20", "name": "Moh. Zaki Ubaidillah", "code": "INA • UBAIDILLAH", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "ms", "catLabel": "Đơn Nam (#20 BWF)", "style": "Hạng #20 BWF (54,751 đ) • Tấn công & điều cầu tốc độ cao trên BWF World Tour", "jersey": "#20", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 84, "speed": 83, "net": 81, "defense": 82, "jump": 84}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.82}},
+        {"id": "bwf_ws_01", "name": "An Se-young", "code": "KOR • SE-YOUNG", "flag": "🇰🇷", "country": "Hàn Quốc", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#1 BWF)", "style": "Hạng #1 BWF (122,287 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#01", "shirtColor": "#0ea5e9", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#090d16", "stats": {"smash": 96, "speed": 99, "net": 99, "defense": 99, "jump": 97}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.93}},
+        {"id": "bwf_ws_02", "name": "Akane Yamaguchi", "code": "JPN • YAMAGUCHI", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#2 BWF)", "style": "Hạng #2 BWF (103,726 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#02", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 95, "speed": 98, "net": 98, "defense": 99, "jump": 96}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.92}},
+        {"id": "bwf_ws_03", "name": "Wang Zhiyi", "code": "CHN • ZHIYI", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#3 BWF)", "style": "Hạng #3 BWF (102,889 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#03", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 94, "speed": 97, "net": 97, "defense": 98, "jump": 95}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.92}},
+        {"id": "bwf_ws_04", "name": "Chen Yufei", "code": "CHN • YUFEI", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#4 BWF)", "style": "Hạng #4 BWF (87,351 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#04", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 94, "speed": 97, "net": 97, "defense": 98, "jump": 95}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.91}},
+        {"id": "bwf_ws_05", "name": "Ratchanok Intanon", "code": "THA • INTANON", "flag": "🇹🇭", "country": "Thái Lan", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#5 BWF)", "style": "Hạng #5 BWF (74,766 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#05", "shirtColor": "#1d4ed8", "shortsColor": "#0f172a", "trimColor": "#ef4444", "hairColor": "#090d16", "stats": {"smash": 93, "speed": 96, "net": 96, "defense": 97, "jump": 94}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.9}},
+        {"id": "bwf_ws_06", "name": "P. V. Sindhu", "code": "IND • SINDHU", "flag": "🇮🇳", "country": "Ấn Độ", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#6 BWF)", "style": "Hạng #6 BWF (74,421 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#06", "shirtColor": "#2563eb", "shortsColor": "#0f172a", "trimColor": "#f97316", "hairColor": "#090d16", "stats": {"smash": 92, "speed": 95, "net": 95, "defense": 96, "jump": 93}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.89}},
+        {"id": "bwf_ws_07", "name": "Pornpawee Chochuwong", "code": "THA • CHOCHUWONG", "flag": "🇹🇭", "country": "Thái Lan", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#7 BWF)", "style": "Hạng #7 BWF (73,037 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#07", "shirtColor": "#1d4ed8", "shortsColor": "#0f172a", "trimColor": "#ef4444", "hairColor": "#090d16", "stats": {"smash": 91, "speed": 94, "net": 94, "defense": 95, "jump": 92}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.88}},
+        {"id": "bwf_ws_08", "name": "Tomoka Miyazaki", "code": "JPN • MIYAZAKI", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#8 BWF)", "style": "Hạng #8 BWF (72,196 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#08", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 90, "speed": 93, "net": 93, "defense": 94, "jump": 91}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.88}},
+        {"id": "bwf_ws_09", "name": "Putri Kusuma Wardani", "code": "INA • WARDANI", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#9 BWF)", "style": "Hạng #9 BWF (69,903 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#09", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 90, "speed": 93, "net": 93, "defense": 94, "jump": 91}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.87}},
+        {"id": "bwf_ws_10", "name": "Nozomi Okuhara", "code": "JPN • OKUHARA", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#10 BWF)", "style": "Hạng #10 BWF (68,560 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#10", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 89, "speed": 92, "net": 92, "defense": 93, "jump": 90}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.86}},
+        {"id": "bwf_ws_11", "name": "Han Yue", "code": "CHN • YUE", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#11 BWF)", "style": "Hạng #11 BWF (64,698 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#11", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 88, "speed": 91, "net": 91, "defense": 92, "jump": 89}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.85}},
+        {"id": "bwf_ws_12", "name": "Line Christophersen", "code": "DEN • CHRISTOPHERSEN", "flag": "🇩🇰", "country": "Đan Mạch", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#12 BWF)", "style": "Hạng #12 BWF (57,940 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#12", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#ffffff", "hairColor": "#d97706", "stats": {"smash": 87, "speed": 90, "net": 90, "defense": 91, "jump": 88}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.84}},
+        {"id": "bwf_ws_13", "name": "Kim Ga-eun", "code": "KOR • GA-EUN", "flag": "🇰🇷", "country": "Hàn Quốc", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#13 BWF)", "style": "Hạng #13 BWF (57,791 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#13", "shirtColor": "#0ea5e9", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#090d16", "stats": {"smash": 87, "speed": 90, "net": 90, "defense": 91, "jump": 88}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.84}},
+        {"id": "bwf_ws_14", "name": "Sim Yu-jin", "code": "KOR • YU-JIN", "flag": "🇰🇷", "country": "Hàn Quốc", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#14 BWF)", "style": "Hạng #14 BWF (54,544 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#14", "shirtColor": "#0ea5e9", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#090d16", "stats": {"smash": 86, "speed": 89, "net": 89, "defense": 90, "jump": 87}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.83}},
+        {"id": "bwf_ws_15", "name": "Michelle Li", "code": "CAN • LI", "flag": "🇨🇦", "country": "Canada", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#15 BWF)", "style": "Hạng #15 BWF (54,317 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#15", "shirtColor": "#ef4444", "shortsColor": "#0f172a", "trimColor": "#ffffff", "hairColor": "#090d16", "stats": {"smash": 85, "speed": 88, "net": 88, "defense": 89, "jump": 86}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.82}},
+        {"id": "bwf_ws_16", "name": "Lin Hsiang-ti", "code": "TPE • HSIANG-TI", "flag": "🇹🇼", "country": "Đài Bắc TH", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#16 BWF)", "style": "Hạng #16 BWF (53,009 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#16", "shirtColor": "#0284c7", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 84, "speed": 87, "net": 87, "defense": 88, "jump": 85}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.82}},
+        {"id": "bwf_ws_17", "name": "Riko Gunji", "code": "JPN • GUNJI", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#17 BWF)", "style": "Hạng #17 BWF (52,763 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#17", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 83, "speed": 86, "net": 86, "defense": 87, "jump": 84}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.82}},
+        {"id": "bwf_ws_18", "name": "Hina Akechi", "code": "JPN • AKECHI", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#18 BWF)", "style": "Hạng #18 BWF (52,720 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#18", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 83, "speed": 86, "net": 86, "defense": 87, "jump": 84}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.82}},
+        {"id": "bwf_ws_19", "name": "Line Højmark Kjærsfeldt", "code": "DEN • KJÆRSFELDT", "flag": "🇩🇰", "country": "Đan Mạch", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#19 BWF)", "style": "Hạng #19 BWF (52,533 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#19", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#ffffff", "hairColor": "#090d16", "stats": {"smash": 82, "speed": 85, "net": 85, "defense": 86, "jump": 83}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.82}},
+        {"id": "bwf_ws_20", "name": "Tanvi Sharma", "code": "IND • SHARMA", "flag": "🇮🇳", "country": "Ấn Độ", "isVN": false, "category": "ws", "catLabel": "Đơn Nữ (#20 BWF)", "style": "Hạng #20 BWF (50,315 đ) • Di chuyển bền bỉ, kiểm soát lưới & phản công sắc bén", "jersey": "#20", "shirtColor": "#2563eb", "shortsColor": "#0f172a", "trimColor": "#f97316", "hairColor": "#090d16", "stats": {"smash": 81, "speed": 84, "net": 84, "defense": 85, "jump": 82}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.82}},
+        {"id": "bwf_md_01_a", "name": "Kim Won-ho", "code": "KOR • WON-HO", "flag": "🇰🇷", "country": "Hàn Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#1 BWF)", "style": "Hạng #1 BWF (111,499 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Seo Seung-jae", "jersey": "#01", "shirtColor": "#0ea5e9", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#090d16", "stats": {"smash": 99, "speed": 98, "net": 96, "defense": 97, "jump": 99}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.93}},
+        {"id": "bwf_md_01_b", "name": "Seo Seung-jae", "code": "KOR • SEUNG-JAE", "flag": "🇰🇷", "country": "Hàn Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#1 BWF)", "style": "Hạng #1 BWF (111,499 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Kim Won-ho", "jersey": "#01", "shirtColor": "#0ea5e9", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#090d16", "stats": {"smash": 99, "speed": 98, "net": 96, "defense": 97, "jump": 99}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.93}},
+        {"id": "bwf_md_02_a", "name": "Fajar Alfian", "code": "INA • ALFIAN", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#2 BWF)", "style": "Hạng #2 BWF (95,153 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Muhammad Shohibul Fikri", "jersey": "#02", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 98, "speed": 97, "net": 95, "defense": 96, "jump": 98}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.92}},
+        {"id": "bwf_md_02_b", "name": "Muhammad Shohibul Fikri", "code": "INA • FIKRI", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#2 BWF)", "style": "Hạng #2 BWF (95,153 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Fajar Alfian", "jersey": "#02", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 98, "speed": 97, "net": 95, "defense": 96, "jump": 98}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.92}},
+        {"id": "bwf_md_03_a", "name": "Liang Weikeng", "code": "CHN • WEIKENG", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#3 BWF)", "style": "Hạng #3 BWF (95,089 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Wang Chang", "jersey": "#03", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 96, "speed": 95, "net": 93, "defense": 94, "jump": 96}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.92}},
+        {"id": "bwf_md_03_b", "name": "Wang Chang", "code": "CHN • CHANG", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#3 BWF)", "style": "Hạng #3 BWF (95,089 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Liang Weikeng", "jersey": "#03", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 96, "speed": 95, "net": 93, "defense": 94, "jump": 96}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.92}},
+        {"id": "bwf_md_04_a", "name": "Aaron Chia", "code": "MAS • CHIA", "flag": "🇲🇾", "country": "Malaysia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#4 BWF)", "style": "Hạng #4 BWF (87,504 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Soh Wooi Yik", "jersey": "#04", "shirtColor": "#16a34a", "shortsColor": "#0f172a", "trimColor": "#facc15", "hairColor": "#090d16", "stats": {"smash": 95, "speed": 94, "net": 92, "defense": 93, "jump": 95}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.91}},
+        {"id": "bwf_md_04_b", "name": "Soh Wooi Yik", "code": "MAS • YIK", "flag": "🇲🇾", "country": "Malaysia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#4 BWF)", "style": "Hạng #4 BWF (87,504 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Aaron Chia", "jersey": "#04", "shirtColor": "#16a34a", "shortsColor": "#0f172a", "trimColor": "#facc15", "hairColor": "#090d16", "stats": {"smash": 95, "speed": 94, "net": 92, "defense": 93, "jump": 95}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.91}},
+        {"id": "bwf_md_05_a", "name": "Goh Sze Fei", "code": "MAS • FEI", "flag": "🇲🇾", "country": "Malaysia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#5 BWF)", "style": "Hạng #5 BWF (80,547 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Nur Izzuddin", "jersey": "#05", "shirtColor": "#16a34a", "shortsColor": "#0f172a", "trimColor": "#facc15", "hairColor": "#090d16", "stats": {"smash": 93, "speed": 92, "net": 90, "defense": 91, "jump": 93}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.9}},
+        {"id": "bwf_md_05_b", "name": "Nur Izzuddin", "code": "MAS • IZZUDDIN", "flag": "🇲🇾", "country": "Malaysia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#5 BWF)", "style": "Hạng #5 BWF (80,547 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Goh Sze Fei", "jersey": "#05", "shirtColor": "#16a34a", "shortsColor": "#0f172a", "trimColor": "#facc15", "hairColor": "#090d16", "stats": {"smash": 93, "speed": 92, "net": 90, "defense": 91, "jump": 93}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.9}},
+        {"id": "bwf_md_06_a", "name": "Satwiksairaj Rankireddy", "code": "IND • RANKIREDDY", "flag": "🇮🇳", "country": "Ấn Độ", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#6 BWF)", "style": "Hạng #6 BWF (78,251 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Chirag Shetty", "jersey": "#06", "shirtColor": "#2563eb", "shortsColor": "#0f172a", "trimColor": "#f97316", "hairColor": "#090d16", "stats": {"smash": 92, "speed": 91, "net": 89, "defense": 90, "jump": 92}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.89}},
+        {"id": "bwf_md_06_b", "name": "Chirag Shetty", "code": "IND • SHETTY", "flag": "🇮🇳", "country": "Ấn Độ", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#6 BWF)", "style": "Hạng #6 BWF (78,251 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Satwiksairaj Rankireddy", "jersey": "#06", "shirtColor": "#2563eb", "shortsColor": "#0f172a", "trimColor": "#f97316", "hairColor": "#090d16", "stats": {"smash": 92, "speed": 91, "net": 89, "defense": 90, "jump": 92}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.89}},
+        {"id": "bwf_md_07_a", "name": "Man Wei Chong", "code": "MAS • CHONG", "flag": "🇲🇾", "country": "Malaysia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#7 BWF)", "style": "Hạng #7 BWF (73,463 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Tee Kai Wun", "jersey": "#07", "shirtColor": "#16a34a", "shortsColor": "#0f172a", "trimColor": "#facc15", "hairColor": "#090d16", "stats": {"smash": 90, "speed": 89, "net": 87, "defense": 88, "jump": 90}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.88}},
+        {"id": "bwf_md_07_b", "name": "Tee Kai Wun", "code": "MAS • WUN", "flag": "🇲🇾", "country": "Malaysia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#7 BWF)", "style": "Hạng #7 BWF (73,463 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Man Wei Chong", "jersey": "#07", "shirtColor": "#16a34a", "shortsColor": "#0f172a", "trimColor": "#facc15", "hairColor": "#090d16", "stats": {"smash": 90, "speed": 89, "net": 87, "defense": 88, "jump": 90}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.88}},
+        {"id": "bwf_md_08_a", "name": "Sabar Karyaman Gutama", "code": "INA • GUTAMA", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#8 BWF)", "style": "Hạng #8 BWF (68,746 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Muhammad Reza Pahlevi Isfahani", "jersey": "#08", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 89, "speed": 88, "net": 86, "defense": 87, "jump": 89}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.88}},
+        {"id": "bwf_md_08_b", "name": "Muhammad Reza Pahlevi Isfahani", "code": "INA • ISFAHANI", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#8 BWF)", "style": "Hạng #8 BWF (68,746 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Sabar Karyaman Gutama", "jersey": "#08", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 89, "speed": 88, "net": 86, "defense": 87, "jump": 89}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.88}},
+        {"id": "bwf_md_09_a", "name": "Ben Lane", "code": "ENG • LANE", "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "country": "Anh", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#9 BWF)", "style": "Hạng #9 BWF (68,241 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Sean Vendy", "jersey": "#09", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 87, "speed": 86, "net": 84, "defense": 85, "jump": 87}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.87}},
+        {"id": "bwf_md_09_b", "name": "Sean Vendy", "code": "ENG • VENDY", "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "country": "Anh", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#9 BWF)", "style": "Hạng #9 BWF (68,241 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Ben Lane", "jersey": "#09", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#d97706", "stats": {"smash": 87, "speed": 86, "net": 84, "defense": 85, "jump": 87}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.87}},
+        {"id": "bwf_md_10_a", "name": "Takuro Hoki", "code": "JPN • HOKI", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#10 BWF)", "style": "Hạng #10 BWF (66,460 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Yugo Kobayashi", "jersey": "#10", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 86, "speed": 85, "net": 83, "defense": 84, "jump": 86}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.86}},
+        {"id": "bwf_md_10_b", "name": "Yugo Kobayashi", "code": "JPN • KOBAYASHI", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam (#10 BWF)", "style": "Hạng #10 BWF (66,460 đ) • Phản tạt nhanh, ép lưới & nhảy đập liên hoàn • Đánh cặp: Takuro Hoki", "jersey": "#10", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 86, "speed": 85, "net": 83, "defense": 84, "jump": 86}, "ai": {"smashProb": 0.48, "dropProb": 0.28, "clearProb": 0.24, "jumpRate": 0.78, "aggro": 0.86}},
+        {"id": "bwf_wd_01_a", "name": "Liu Shengshu", "code": "CHN • SHENGSHU", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#1 BWF)", "style": "Hạng #1 BWF (114,167 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Tan Ning", "jersey": "#01", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 96, "speed": 99, "net": 99, "defense": 99, "jump": 97}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.93}},
+        {"id": "bwf_wd_01_b", "name": "Tan Ning", "code": "CHN • NING", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#1 BWF)", "style": "Hạng #1 BWF (114,167 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Liu Shengshu", "jersey": "#01", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 96, "speed": 99, "net": 99, "defense": 99, "jump": 97}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.93}},
+        {"id": "bwf_wd_02_a", "name": "Baek Ha-na", "code": "KOR • HA-NA", "flag": "🇰🇷", "country": "Hàn Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#2 BWF)", "style": "Hạng #2 BWF (100,434 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Lee So-hee", "jersey": "#02", "shirtColor": "#0ea5e9", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#090d16", "stats": {"smash": 95, "speed": 98, "net": 98, "defense": 99, "jump": 96}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.92}},
+        {"id": "bwf_wd_02_b", "name": "Lee So-hee", "code": "KOR • SO-HEE", "flag": "🇰🇷", "country": "Hàn Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#2 BWF)", "style": "Hạng #2 BWF (100,434 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Baek Ha-na", "jersey": "#02", "shirtColor": "#0ea5e9", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#090d16", "stats": {"smash": 95, "speed": 98, "net": 98, "defense": 99, "jump": 96}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.92}},
+        {"id": "bwf_wd_03_a", "name": "Yuki Fukushima", "code": "JPN • FUKUSHIMA", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#3 BWF)", "style": "Hạng #3 BWF (95,906 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Mayu Matsumoto", "jersey": "#03", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 93, "speed": 96, "net": 96, "defense": 97, "jump": 94}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.92}},
+        {"id": "bwf_wd_03_b", "name": "Mayu Matsumoto", "code": "JPN • MATSUMOTO", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#3 BWF)", "style": "Hạng #3 BWF (95,906 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Yuki Fukushima", "jersey": "#03", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 93, "speed": 96, "net": 96, "defense": 97, "jump": 94}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.92}},
+        {"id": "bwf_wd_04_a", "name": "Pearly Tan", "code": "MAS • TAN", "flag": "🇲🇾", "country": "Malaysia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#4 BWF)", "style": "Hạng #4 BWF (87,250 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Thinaah Muralitharan", "jersey": "#04", "shirtColor": "#16a34a", "shortsColor": "#0f172a", "trimColor": "#facc15", "hairColor": "#090d16", "stats": {"smash": 92, "speed": 95, "net": 95, "defense": 96, "jump": 93}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.91}},
+        {"id": "bwf_wd_04_b", "name": "Thinaah Muralitharan", "code": "MAS • MURALITHARAN", "flag": "🇲🇾", "country": "Malaysia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#4 BWF)", "style": "Hạng #4 BWF (87,250 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Pearly Tan", "jersey": "#04", "shirtColor": "#16a34a", "shortsColor": "#0f172a", "trimColor": "#facc15", "hairColor": "#090d16", "stats": {"smash": 92, "speed": 95, "net": 95, "defense": 96, "jump": 93}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.91}},
+        {"id": "bwf_wd_05_a", "name": "Rin Iwanaga", "code": "JPN • IWANAGA", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#5 BWF)", "style": "Hạng #5 BWF (75,814 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Kie Nakanishi", "jersey": "#05", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 90, "speed": 93, "net": 93, "defense": 94, "jump": 91}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.9}},
+        {"id": "bwf_wd_05_b", "name": "Kie Nakanishi", "code": "JPN • NAKANISHI", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#5 BWF)", "style": "Hạng #5 BWF (75,814 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Rin Iwanaga", "jersey": "#05", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 90, "speed": 93, "net": 93, "defense": 94, "jump": 91}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.9}},
+        {"id": "bwf_wd_06_a", "name": "Hsu Yin-hui", "code": "TPE • YIN-HUI", "flag": "🇹🇼", "country": "Đài Bắc TH", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#6 BWF)", "style": "Hạng #6 BWF (67,324 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Lin Jhih-yun", "jersey": "#06", "shirtColor": "#0284c7", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 89, "speed": 92, "net": 92, "defense": 93, "jump": 90}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.89}},
+        {"id": "bwf_wd_06_b", "name": "Lin Jhih-yun", "code": "TPE • JHIH-YUN", "flag": "🇹🇼", "country": "Đài Bắc TH", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#6 BWF)", "style": "Hạng #6 BWF (67,324 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Hsu Yin-hui", "jersey": "#06", "shirtColor": "#0284c7", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 89, "speed": 92, "net": 92, "defense": 93, "jump": 90}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.89}},
+        {"id": "bwf_wd_07_a", "name": "Rachel Allessya Rose", "code": "INA • ROSE", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#7 BWF)", "style": "Hạng #7 BWF (66,056 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Febi Setianingrum", "jersey": "#07", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 87, "speed": 90, "net": 90, "defense": 91, "jump": 88}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.88}},
+        {"id": "bwf_wd_07_b", "name": "Febi Setianingrum", "code": "INA • SETIANINGRUM", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#7 BWF)", "style": "Hạng #7 BWF (66,056 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Rachel Allessya Rose", "jersey": "#07", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 87, "speed": 90, "net": 90, "defense": 91, "jump": 88}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.88}},
+        {"id": "bwf_wd_08_a", "name": "Sumire Nakade", "code": "JPN • NAKADE", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#8 BWF)", "style": "Hạng #8 BWF (64,770 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Miyu Takahashi", "jersey": "#08", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 86, "speed": 89, "net": 89, "defense": 90, "jump": 87}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.88}},
+        {"id": "bwf_wd_08_b", "name": "Miyu Takahashi", "code": "JPN • TAKAHASHI", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#8 BWF)", "style": "Hạng #8 BWF (64,770 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Sumire Nakade", "jersey": "#08", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 86, "speed": 89, "net": 89, "defense": 90, "jump": 87}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.88}},
+        {"id": "bwf_wd_09_a", "name": "Amallia Cahaya Pratiwi", "code": "INA • PRATIWI", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#9 BWF)", "style": "Hạng #9 BWF (64,323 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Siti Fadia Silva Ramadhanti", "jersey": "#09", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 84, "speed": 87, "net": 87, "defense": 88, "jump": 85}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.87}},
+        {"id": "bwf_wd_09_b", "name": "Siti Fadia Silva Ramadhanti", "code": "INA • RAMADHANTI", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#9 BWF)", "style": "Hạng #9 BWF (64,323 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Amallia Cahaya Pratiwi", "jersey": "#09", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 84, "speed": 87, "net": 87, "defense": 88, "jump": 85}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.87}},
+        {"id": "bwf_wd_10_a", "name": "Gabriela Stoeva", "code": "BUL • STOEVA", "flag": "🇧🇬", "country": "Bulgaria", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#10 BWF)", "style": "Hạng #10 BWF (62,556 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Stefani Stoeva", "jersey": "#10", "shirtColor": "#15803d", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#090d16", "stats": {"smash": 83, "speed": 86, "net": 86, "defense": 87, "jump": 84}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.86}},
+        {"id": "bwf_wd_10_b", "name": "Stefani Stoeva", "code": "BUL • STOEVA", "flag": "🇧🇬", "country": "Bulgaria", "isVN": false, "category": "doubles", "catLabel": "Đôi Nữ (#10 BWF)", "style": "Hạng #10 BWF (62,556 đ) • Phòng thủ dẻo dai, luân chuyển vị trí & gài lưới chuẩn • Đánh cặp: Gabriela Stoeva", "jersey": "#10", "shirtColor": "#15803d", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#d97706", "stats": {"smash": 83, "speed": 86, "net": 86, "defense": 87, "jump": 84}, "ai": {"smashProb": 0.36, "dropProb": 0.36, "clearProb": 0.28, "jumpRate": 0.68, "aggro": 0.86}},
+        {"id": "bwf_xd_01_a", "name": "Feng Yanzhe", "code": "CHN • YANZHE", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#1 BWF)", "style": "Hạng #1 BWF (110,750 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Huang Dongping", "jersey": "#01", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 98, "speed": 99, "net": 99, "defense": 98, "jump": 98}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.93}},
+        {"id": "bwf_xd_01_b", "name": "Huang Dongping", "code": "CHN • DONGPING", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#1 BWF)", "style": "Hạng #1 BWF (110,750 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Feng Yanzhe", "jersey": "#01", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 98, "speed": 99, "net": 99, "defense": 98, "jump": 98}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.93}},
+        {"id": "bwf_xd_02_a", "name": "Jiang Zhenbang", "code": "CHN • ZHENBANG", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#2 BWF)", "style": "Hạng #2 BWF (98,800 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Wei Yaxin", "jersey": "#02", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 97, "speed": 98, "net": 98, "defense": 97, "jump": 97}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.92}},
+        {"id": "bwf_xd_02_b", "name": "Wei Yaxin", "code": "CHN • YAXIN", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#2 BWF)", "style": "Hạng #2 BWF (98,800 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Jiang Zhenbang", "jersey": "#02", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 97, "speed": 98, "net": 98, "defense": 97, "jump": 97}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.92}},
+        {"id": "bwf_xd_03_a", "name": "Thom Gicquel", "code": "FRA • GICQUEL", "flag": "🇫🇷", "country": "Pháp", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#3 BWF)", "style": "Hạng #3 BWF (86,490 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Delphine Delrue", "jersey": "#03", "shirtColor": "#2563eb", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#090d16", "stats": {"smash": 95, "speed": 96, "net": 96, "defense": 95, "jump": 95}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.91}},
+        {"id": "bwf_xd_03_b", "name": "Delphine Delrue", "code": "FRA • DELRUE", "flag": "🇫🇷", "country": "Pháp", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#3 BWF)", "style": "Hạng #3 BWF (86,490 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Thom Gicquel", "jersey": "#03", "shirtColor": "#2563eb", "shortsColor": "#0f172a", "trimColor": "#f8fafc", "hairColor": "#d97706", "stats": {"smash": 95, "speed": 96, "net": 96, "defense": 95, "jump": 95}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.91}},
+        {"id": "bwf_xd_04_a", "name": "Mathias Christiansen", "code": "DEN • CHRISTIANSEN", "flag": "🇩🇰", "country": "Đan Mạch", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#4 BWF)", "style": "Hạng #4 BWF (84,470 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Alexandra Bøje", "jersey": "#04", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#ffffff", "hairColor": "#090d16", "stats": {"smash": 94, "speed": 95, "net": 95, "defense": 94, "jump": 94}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.9}},
+        {"id": "bwf_xd_04_b", "name": "Alexandra Bøje", "code": "DEN • BØJE", "flag": "🇩🇰", "country": "Đan Mạch", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#4 BWF)", "style": "Hạng #4 BWF (84,470 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Mathias Christiansen", "jersey": "#04", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#ffffff", "hairColor": "#d97706", "stats": {"smash": 94, "speed": 95, "net": 95, "defense": 94, "jump": 94}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.9}},
+        {"id": "bwf_xd_05_a", "name": "Guo Xinwa", "code": "CHN • XINWA", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#5 BWF)", "style": "Hạng #5 BWF (79,670 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Chen Fanghui", "jersey": "#05", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 92, "speed": 93, "net": 93, "defense": 92, "jump": 92}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.89}},
+        {"id": "bwf_xd_05_b", "name": "Chen Fanghui", "code": "CHN • FANGHUI", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#5 BWF)", "style": "Hạng #5 BWF (79,670 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Guo Xinwa", "jersey": "#05", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 92, "speed": 93, "net": 93, "defense": 92, "jump": 92}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.89}},
+        {"id": "bwf_xd_06_a", "name": "Dechapol Puavaranukroh", "code": "THA • PUAVARANUKROH", "flag": "🇹🇭", "country": "Thái Lan", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#6 BWF)", "style": "Hạng #6 BWF (76,690 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Supissara Paewsampran", "jersey": "#06", "shirtColor": "#1d4ed8", "shortsColor": "#0f172a", "trimColor": "#ef4444", "hairColor": "#090d16", "stats": {"smash": 91, "speed": 92, "net": 92, "defense": 91, "jump": 91}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.88}},
+        {"id": "bwf_xd_06_b", "name": "Supissara Paewsampran", "code": "THA • PAEWSAMPRAN", "flag": "🇹🇭", "country": "Thái Lan", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#6 BWF)", "style": "Hạng #6 BWF (76,690 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Dechapol Puavaranukroh", "jersey": "#06", "shirtColor": "#1d4ed8", "shortsColor": "#0f172a", "trimColor": "#ef4444", "hairColor": "#090d16", "stats": {"smash": 91, "speed": 92, "net": 92, "defense": 91, "jump": 91}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.88}},
+        {"id": "bwf_xd_07_a", "name": "Cheng Xing", "code": "CHN • XING", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#7 BWF)", "style": "Hạng #7 BWF (66,800 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Zhang Chi", "jersey": "#07", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 89, "speed": 90, "net": 90, "defense": 89, "jump": 89}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.87}},
+        {"id": "bwf_xd_07_b", "name": "Zhang Chi", "code": "CHN • CHI", "flag": "🇨🇳", "country": "Trung Quốc", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#7 BWF)", "style": "Hạng #7 BWF (66,800 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Cheng Xing", "jersey": "#07", "shirtColor": "#dc2626", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 89, "speed": 90, "net": 90, "defense": 89, "jump": 89}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.87}},
+        {"id": "bwf_xd_08_a", "name": "Ye Hong-wei", "code": "TPE • HONG-WEI", "flag": "🇹🇼", "country": "Đài Bắc TH", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#8 BWF)", "style": "Hạng #8 BWF (66,630 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Nicole Gonzales Chan", "jersey": "#08", "shirtColor": "#0284c7", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 88, "speed": 89, "net": 89, "defense": 88, "jump": 88}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.86}},
+        {"id": "bwf_xd_08_b", "name": "Nicole Gonzales Chan", "code": "TPE • CHAN", "flag": "🇹🇼", "country": "Đài Bắc TH", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#8 BWF)", "style": "Hạng #8 BWF (66,630 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Ye Hong-wei", "jersey": "#08", "shirtColor": "#0284c7", "shortsColor": "#0f172a", "trimColor": "#fde047", "hairColor": "#090d16", "stats": {"smash": 88, "speed": 89, "net": 89, "defense": 88, "jump": 88}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.86}},
+        {"id": "bwf_xd_09_a", "name": "Amri Syahnawi", "code": "INA • SYAHNAWI", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#9 BWF)", "style": "Hạng #9 BWF (63,020 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Nita Violina Marwah", "jersey": "#09", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 86, "speed": 87, "net": 87, "defense": 86, "jump": 86}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.85}},
+        {"id": "bwf_xd_09_b", "name": "Nita Violina Marwah", "code": "INA • MARWAH", "flag": "🇮🇩", "country": "Indonesia", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#9 BWF)", "style": "Hạng #9 BWF (63,020 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Amri Syahnawi", "jersey": "#09", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#dc2626", "hairColor": "#090d16", "stats": {"smash": 86, "speed": 87, "net": 87, "defense": 86, "jump": 86}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.85}},
+        {"id": "bwf_xd_10_a", "name": "Yuta Watanabe", "code": "JPN • WATANABE", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#10 BWF)", "style": "Hạng #10 BWF (60,700 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Maya Taguchi", "jersey": "#10", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 85, "speed": 86, "net": 86, "defense": 85, "jump": 85}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.84}},
+        {"id": "bwf_xd_10_b", "name": "Maya Taguchi", "code": "JPN • TAGUCHI", "flag": "🇯🇵", "country": "Nhật Bản", "isVN": false, "category": "doubles", "catLabel": "Đôi Nam Nữ (#10 BWF)", "style": "Hạng #10 BWF (60,700 đ) • Phối hợp tốc độ cao, bắt lưới sớm & đập cầu uy lực • Đánh cặp: Yuta Watanabe", "jersey": "#10", "shirtColor": "#f8fafc", "shortsColor": "#0f172a", "trimColor": "#e11d48", "hairColor": "#090d16", "stats": {"smash": 85, "speed": 86, "net": 86, "defense": 85, "jump": 85}, "ai": {"smashProb": 0.44, "dropProb": 0.32, "clearProb": 0.24, "jumpRate": 0.74, "aggro": 0.84}}
       ];
 
       // ==================== 2. COMPREHENSIVE REAL-WORLD BADMINTON GEAR (36 ITEMS) ====================
@@ -1428,69 +1576,143 @@ body .box h2{font-style:normal;-webkit-text-stroke:0;text-shadow:none;color:#fde
       ];
 
       const TOURNAMENTS = [
-        {
-          id: 's100_vietnam',
-          grade: 'Super 100',
-          name: 'Vietnam Open Super 100',
-          city: 'TP. Hồ Chí Minh',
-          prize: '$100,000',
-          points: 2500,
-          targetPoints: 11,
-          opponents: ['vn_haidang', 'vn_ducphat', 'vn_tienminh', 'sgp_lohkeanyew', 'ina_jonatan']
-        },
-        {
-          id: 's300_german',
-          grade: 'Super 300',
-          name: 'German Open Super 300',
-          city: 'Mülheim',
-          prize: '$210,000',
-          points: 4000,
-          targetPoints: 15,
-          opponents: ['vn_linh', 'tha_kunlavut', 'den_antonsen', 'ina_jonatan', 'jpn_akane']
-        },
-        {
-          id: 's500_hongkong',
-          grade: 'Super 500',
-          name: 'Hong Kong Open Super 500',
-          city: 'Hồng Kông',
-          prize: '$420,000',
-          points: 7000,
-          targetPoints: 15,
-          opponents: ['tha_kunlavut', 'den_antonsen', 'chn_shiyuqi', 'tpe_taitzuying', 'chn_chenyufei']
-        },
-        {
-          id: 's750_denmark',
-          grade: 'Super 750',
-          name: 'Denmark Open Super 750',
-          city: 'Odense',
-          prize: '$850,000',
-          points: 9200,
-          targetPoints: 21,
-          opponents: ['chn_shiyuqi', 'jpn_momota', 'chn_chenyufei', 'esp_marin', 'den_axelsen']
-        },
-        {
-          id: 's1000_allengland',
-          grade: 'Super 1000',
-          name: 'All England Open Super 1000',
-          city: 'Birmingham',
-          prize: '$1,300,000',
-          points: 12000,
-          targetPoints: 21,
-          opponents: ['jpn_momota', 'chn_chenyufei', 'tpe_taitzuying', 'mas_lcw', 'den_axelsen']
-        },
-        {
-          id: 'wtf_finals',
-          grade: 'World Tour Finals',
-          name: 'BWF World Tour Finals',
-          city: 'Hàng Châu',
-          prize: '$2,500,000',
-          points: 14000,
-          targetPoints: 21,
-          opponents: ['chn_shiyuqi', 'kor_anseyoung', 'chn_lindan', 'mas_lcw', 'den_axelsen']
-        }
+        {"id": "g1_wc", "grade": "Grade 1 - Major", "name": "BWF World Championships", "city": "Global Rotation", "prize": "Danh hiệu Vô Địch", "points": 13000, "targetPoints": 21, "opponents": ["bwf_ms_05", "bwf_ws_03", "bwf_ws_02", "bwf_ws_01", "bwf_ws_01"]},
+        {"id": "g1_tc", "grade": "Grade 1 - Team", "name": "BWF Thomas Cup (Men's Team)", "city": "Global Rotation", "prize": "Danh hiệu Vô Địch", "points": 15000, "targetPoints": 21, "opponents": ["bwf_ms_06", "bwf_ws_03", "bwf_ws_02", "bwf_ws_01", "bwf_ws_01"]},
+        {"id": "g1_uc", "grade": "Grade 1 - Team", "name": "BWF Uber Cup (Women's Team)", "city": "Global Rotation", "prize": "Danh hiệu Vô Địch", "points": 15000, "targetPoints": 21, "opponents": ["bwf_ms_07", "bwf_ws_03", "bwf_ws_02", "bwf_ws_01", "bwf_ws_01"]},
+        {"id": "g1_sc", "grade": "Grade 1 - Team", "name": "BWF Sudirman Cup (Mixed Team)", "city": "Global Rotation", "prize": "Danh hiệu Vô Địch", "points": 15000, "targetPoints": 21, "opponents": ["bwf_ms_05", "bwf_ws_03", "bwf_ws_02", "bwf_ws_01", "bwf_ws_01"]},
+        {"id": "wtf", "grade": "World Tour Finals", "name": "HSBC BWF World Tour Finals", "city": "Hangzhou, China", "prize": "$3,500,000", "points": 12000, "targetPoints": 21, "opponents": ["bwf_ms_06", "bwf_ws_03", "bwf_ws_02", "bwf_ws_01", "bwf_ws_01"]},
+        {"id": "s1000_mas", "grade": "Super 1000", "name": "Malaysia Open", "city": "Kuala Lumpur, Malaysia", "prize": "$1,450,000", "points": 12000, "targetPoints": 11, "opponents": ["bwf_ms_02", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s1000_eng", "grade": "Super 1000", "name": "All England Open", "city": "Birmingham, England", "prize": "$1,450,000", "points": 12000, "targetPoints": 11, "opponents": ["bwf_ms_20", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s1000_ina", "grade": "Super 1000", "name": "Indonesia Open", "city": "Jakarta, Indonesia", "prize": "$1,450,000", "points": 12000, "targetPoints": 11, "opponents": ["bwf_ms_01", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s1000_chn", "grade": "Super 1000", "name": "China Open", "city": "Changzhou, China", "prize": "$1,450,000", "points": 12000, "targetPoints": 11, "opponents": ["bwf_ms_02", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s750_ind", "grade": "Super 750", "name": "India Open", "city": "New Delhi, India", "prize": "$950,000", "points": 11000, "targetPoints": 21, "opponents": ["bwf_ms_09", "bwf_ws_07", "bwf_ms_06", "bwf_ws_04", "bwf_ms_03"]},
+        {"id": "s750_sgp", "grade": "Super 750", "name": "Singapore Open", "city": "Singapore, Singapore", "prize": "$1,000,000", "points": 11000, "targetPoints": 21, "opponents": ["bwf_ms_10", "bwf_ws_07", "bwf_ms_06", "bwf_ws_04", "bwf_ms_03"]},
+        {"id": "s750_jpn", "grade": "Super 750", "name": "Japan Open", "city": "Tokyo, Japan", "prize": "$950,000", "points": 11000, "targetPoints": 21, "opponents": ["bwf_ms_11", "bwf_ws_07", "bwf_ms_06", "bwf_ws_04", "bwf_ms_03"]},
+        {"id": "s750_chn", "grade": "Super 750", "name": "China Masters", "city": "Shenzhen, China", "prize": "$1,150,000", "points": 11000, "targetPoints": 21, "opponents": ["bwf_ms_09", "bwf_ws_07", "bwf_ms_06", "bwf_ws_04", "bwf_ms_03"]},
+        {"id": "s750_den", "grade": "Super 750", "name": "Denmark Open", "city": "Odense, Denmark", "prize": "$950,000", "points": 11000, "targetPoints": 21, "opponents": ["bwf_ms_10", "bwf_ws_07", "bwf_ms_06", "bwf_ws_04", "bwf_ms_03"]},
+        {"id": "s750_fra", "grade": "Super 750", "name": "French Open", "city": "Paris, France", "prize": "$950,000", "points": 11000, "targetPoints": 21, "opponents": ["bwf_ms_11", "bwf_ws_07", "bwf_ms_06", "bwf_ws_04", "bwf_ms_03"]},
+        {"id": "s500_ina", "grade": "Super 500", "name": "Indonesia Masters", "city": "Jakarta, Indonesia", "prize": "$500,000", "points": 9200, "targetPoints": 15, "opponents": ["bwf_ms_13", "bwf_ws_10", "bwf_ms_10", "bwf_ws_08", "bwf_ms_08"]},
+        {"id": "s500_tha", "grade": "Super 500", "name": "Thailand Open", "city": "Bangkok, Thailand", "prize": "$500,000", "points": 9200, "targetPoints": 15, "opponents": ["bwf_ms_14", "bwf_ws_10", "bwf_ms_10", "bwf_ws_08", "bwf_ms_08"]},
+        {"id": "s500_mas", "grade": "Super 500", "name": "Malaysia Masters", "city": "Kuala Lumpur, Malaysia", "prize": "$500,000", "points": 9200, "targetPoints": 15, "opponents": ["bwf_ms_15", "bwf_ws_10", "bwf_ms_10", "bwf_ws_08", "bwf_ms_08"]},
+        {"id": "s500_aus", "grade": "Super 500", "name": "Australian Open", "city": "Sydney, Australia", "prize": "$500,000", "points": 9200, "targetPoints": 15, "opponents": ["bwf_ms_13", "bwf_ws_10", "bwf_ms_10", "bwf_ws_08", "bwf_ms_08"]},
+        {"id": "s500_fin", "grade": "Super 500", "name": "Arctic Open", "city": "Vantaa, Finland", "prize": "$500,000", "points": 9200, "targetPoints": 15, "opponents": ["bwf_ms_14", "bwf_ws_10", "bwf_ms_10", "bwf_ws_08", "bwf_ms_08"]},
+        {"id": "s500_ger", "grade": "Super 500", "name": "Hylo Open", "city": "Saarbrücken, Germany", "prize": "$500,000", "points": 9200, "targetPoints": 15, "opponents": ["bwf_ms_15", "bwf_ws_10", "bwf_ms_10", "bwf_ws_08", "bwf_ms_08"]},
+        {"id": "s500_kor", "grade": "Super 500", "name": "Korea Open", "city": "Seoul, South Korea", "prize": "$500,000", "points": 9200, "targetPoints": 15, "opponents": ["bwf_ms_13", "bwf_ws_10", "bwf_ms_10", "bwf_ws_08", "bwf_ms_08"]},
+        {"id": "s500_jpn", "grade": "Super 500", "name": "Japan Masters", "city": "Kumamoto, Japan", "prize": "$500,000", "points": 9200, "targetPoints": 15, "opponents": ["bwf_ms_14", "bwf_ws_10", "bwf_ms_10", "bwf_ws_08", "bwf_ms_08"]},
+        {"id": "s500_hkg", "grade": "Super 500", "name": "Hong Kong Open", "city": "Hong Kong, Hong Kong", "prize": "$500,000", "points": 9200, "targetPoints": 15, "opponents": ["bwf_ms_15", "bwf_ws_10", "bwf_ms_10", "bwf_ws_08", "bwf_ms_08"]},
+        {"id": "s300_tha", "grade": "Super 300", "name": "Thailand Masters", "city": "Bangkok, Thailand", "prize": "$250,000", "points": 7000, "targetPoints": 15, "opponents": ["bwf_ms_17", "bwf_ws_15", "bwf_ms_14", "bwf_ws_11", "bwf_ms_12"]},
+        {"id": "s300_ger", "grade": "Super 300", "name": "German Open", "city": "Mülheim, Germany", "prize": "$250,000", "points": 7000, "targetPoints": 15, "opponents": ["bwf_ms_18", "bwf_ws_15", "bwf_ms_14", "bwf_ws_11", "bwf_ms_12"]},
+        {"id": "s300_sui", "grade": "Super 300", "name": "Swiss Open", "city": "Basel, Switzerland", "prize": "$250,000", "points": 7000, "targetPoints": 15, "opponents": ["bwf_ms_19", "bwf_ws_15", "bwf_ms_14", "bwf_ws_11", "bwf_ms_12"]},
+        {"id": "s300_fra", "grade": "Super 300", "name": "Orléans Masters", "city": "Orléans, France", "prize": "$250,000", "points": 7000, "targetPoints": 15, "opponents": ["bwf_ms_17", "bwf_ws_15", "bwf_ms_14", "bwf_ws_11", "bwf_ms_12"]},
+        {"id": "s300_mac", "grade": "Super 300", "name": "Macau Open", "city": "Macau, Macau", "prize": "$370,000", "points": 7000, "targetPoints": 15, "opponents": ["bwf_ms_18", "bwf_ws_15", "bwf_ms_14", "bwf_ws_11", "bwf_ms_12"]},
+        {"id": "s300_usa", "grade": "Super 300", "name": "U.S. Open", "city": "Fort Worth, United States", "prize": "$250,000", "points": 7000, "targetPoints": 15, "opponents": ["bwf_ms_19", "bwf_ws_15", "bwf_ms_14", "bwf_ws_11", "bwf_ms_12"]},
+        {"id": "s300_can", "grade": "Super 300", "name": "Canada Open", "city": "Calgary, Canada", "prize": "$250,000", "points": 7000, "targetPoints": 15, "opponents": ["bwf_ms_17", "bwf_ws_15", "bwf_ms_14", "bwf_ws_11", "bwf_ms_12"]},
+        {"id": "s300_tpe", "grade": "Super 300", "name": "Taipei Open", "city": "Taipei, Chinese Taipei", "prize": "$250,000", "points": 7000, "targetPoints": 15, "opponents": ["bwf_ms_18", "bwf_ws_15", "bwf_ms_14", "bwf_ws_11", "bwf_ms_12"]},
+        {"id": "s300_kor", "grade": "Super 300", "name": "Korea Masters", "city": "Gwangju, South Korea", "prize": "$250,000", "points": 7000, "targetPoints": 15, "opponents": ["bwf_ms_19", "bwf_ws_15", "bwf_ms_14", "bwf_ws_11", "bwf_ms_12"]},
+        {"id": "s300_ind", "grade": "Super 300", "name": "Syed Modi International", "city": "Lucknow, India", "prize": "$250,000", "points": 7000, "targetPoints": 15, "opponents": ["bwf_ms_17", "bwf_ws_15", "bwf_ms_14", "bwf_ws_11", "bwf_ms_12"]},
+        {"id": "s100_chn1", "grade": "Super 100", "name": "Ruichang China Masters", "city": "Ruichang, China", "prize": "$120,000", "points": 5500, "targetPoints": 11, "opponents": ["bwf_ms_01", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s100_chn2", "grade": "Super 100", "name": "Baoji China Masters", "city": "Baoji, China", "prize": "$120,000", "points": 5500, "targetPoints": 11, "opponents": ["bwf_ms_02", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s100_ina1", "grade": "Super 100", "name": "Indonesia Masters Super 100 I", "city": "Pekanbaru, Indonesia", "prize": "$120,000", "points": 5500, "targetPoints": 11, "opponents": ["bwf_ms_20", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s100_vie", "grade": "Super 100", "name": "Vietnam Open", "city": "Ho Chi Minh City, Vietnam", "prize": "$120,000", "points": 5500, "targetPoints": 11, "opponents": ["bwf_ms_01", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s100_mas", "grade": "Super 100", "name": "Malaysia Super 100", "city": "Kuala Lumpur, Malaysia", "prize": "$120,000", "points": 5500, "targetPoints": 11, "opponents": ["bwf_ms_02", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s100_ina2", "grade": "Super 100", "name": "Indonesia Masters Super 100 II", "city": "Surabaya, Indonesia", "prize": "$120,000", "points": 5500, "targetPoints": 11, "opponents": ["bwf_ms_20", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s100_tpe", "grade": "Super 100", "name": "Kaohsiung Masters", "city": "Kaohsiung, Chinese Taipei", "prize": "$120,000", "points": 5500, "targetPoints": 11, "opponents": ["bwf_ms_01", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s100_ind1", "grade": "Super 100", "name": "Guwahati Masters", "city": "Guwahati, India", "prize": "$120,000", "points": 5500, "targetPoints": 11, "opponents": ["bwf_ms_02", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]},
+        {"id": "s100_ind2", "grade": "Super 100", "name": "Odisha Masters", "city": "Cuttack, India", "prize": "$120,000", "points": 5500, "targetPoints": 11, "opponents": ["bwf_ms_20", "bwf_ws_20", "bwf_ms_18", "bwf_ws_16", "bwf_ms_15"]}
       ];
 
       const ROUND_NAMES = ['Vòng 32', 'Vòng 16', 'Tứ Kết', 'Bán Kết', 'Chung Kết'];
+      function tourRoundNames(t){
+        if (!t) return ROUND_NAMES;
+        if (t.id === 'g1_wc') return ['Vòng 64', 'Vòng 32', 'Vòng 16', 'Tứ Kết', 'Bán Kết', 'Chung Kết'];
+        if (t.id === 'wtf') return ['Bảng A • Trận 1', 'Bảng A • Trận 2', 'Bảng A • Trận 3', 'Bán Kết', 'Chung Kết'];
+        return ROUND_NAMES;
+      }
+      function simPairWinner(idA, idB){
+        const a = profile(idA), b = profile(idB);
+        const sa = STATS.reduce((s,k) => s + (a.stats[k]||85), 0);
+        const sb = STATS.reduce((s,k) => s + (b.stats[k]||85), 0);
+        const pA = clamp(0.5 + (sa - sb) * 0.014, 0.18, 0.82);
+        return Math.random() < pA ? idA : idB;
+      }
+      function buildTourBracket(t, meId){
+        const me = profile(meId);
+        const sameCat = ROSTER.filter(p => p.id !== meId && p.category === me.category);
+        const others = ROSTER.filter(p => p.id !== meId && p.category !== me.category);
+        const pool = [...sameCat, ...others].map(p => p.id);
+        if (t.id === 'wtf') {
+          const top7 = pool.slice(0, 7);
+          const groupA = [meId, top7[1], top7[3], top7[5]];
+          const groupB = [top7[0], top7[2], top7[4], top7[6]];
+          const standings = {};
+          [...groupA, ...groupB].forEach(id => standings[id] = {w:0, l:0, diff:0});
+          return {type:'wtf', groupA, groupB, standings, sfOpp:null, fOpp:null};
+        }
+        const size = t.id === 'g1_wc' ? 64 : 32;
+        const need = size - 1;
+        const field = [];
+        for (let i = 0; i < need; i++) field.push(pool[i % pool.length]);
+        // Sắp xếp hạt giống xen kẽ để các tay vợt mạnh gặp nhau ở vòng sau
+        const draw = [meId, ...field];
+        return {type:'ko', rounds:[draw]};
+      }
+      function currentTourOpponent(t, run){
+        if (!run) return t.opponents[0];
+        if (!run.bracket) run.bracket = buildTourBracket(t, run.me || save.userId);
+        const br = run.bracket;
+        if (br.type === 'wtf') {
+          if (run.round < 3) return br.groupA[run.round + 1];
+          if (run.round === 3) return br.sfOpp || br.groupB[1];
+          return br.fOpp || br.groupB[0];
+        }
+        const cur = br.rounds[run.round] || br.rounds[br.rounds.length - 1];
+        return cur[1] || t.opponents[Math.min(run.round, t.opponents.length - 1)];
+      }
+      function advanceTourState(t, run, won, scoreDiff){
+        if (!run.bracket) run.bracket = buildTourBracket(t, run.me || save.userId);
+        const br = run.bracket;
+        if (br.type === 'wtf') {
+          const st = br.standings, meId = run.me || save.userId;
+          if (run.round < 3) {
+            const oppId = br.groupA[run.round + 1];
+            st[meId][won ? 'w' : 'l']++; st[meId].diff += scoreDiff;
+            st[oppId][won ? 'l' : 'w']++; st[oppId].diff -= scoreDiff;
+            const pairs = [
+              [[br.groupA[2], br.groupA[3]], [br.groupB[0], br.groupB[1]], [br.groupB[2], br.groupB[3]]],
+              [[br.groupA[1], br.groupA[3]], [br.groupB[0], br.groupB[2]], [br.groupB[1], br.groupB[3]]],
+              [[br.groupA[1], br.groupA[2]], [br.groupB[0], br.groupB[3]], [br.groupB[1], br.groupB[2]]]
+            ][run.round];
+            for (const [a, b] of pairs) {
+              const wa = simPairWinner(a, b) === a, d = 4 + (Math.random()*8|0);
+              st[a][wa ? 'w' : 'l']++; st[a].diff += wa ? d : -d;
+              st[b][wa ? 'l' : 'w']++; st[b].diff += wa ? -d : d;
+            }
+            if (run.round === 2) {
+              const sortG = g => [...g].sort((a,b) => (st[b].w - st[a].w) || (st[b].diff - st[a].diff));
+              const sA = sortG(br.groupA), sB = sortG(br.groupB);
+              br.sortedA = sA; br.sortedB = sB;
+              const myRank = sA.indexOf(meId);
+              if (myRank > 1) return {eliminatedGroup: true, rank: myRank + 1};
+              br.sfOpp = myRank === 0 ? sB[1] : sB[0];
+              const otherSfA = myRank === 0 ? sA[1] : sA[0], otherSfB = myRank === 0 ? sB[0] : sB[1];
+              br.otherSfWinner = simPairWinner(otherSfA, otherSfB);
+            }
+            return {ok: true};
+          }
+          if (run.round === 3) {
+            br.fOpp = br.otherSfWinner || br.groupB[0];
+            return {ok: won};
+          }
+          return {ok: won};
+        }
+        const cur = br.rounds[run.round];
+        const next = [run.me || save.userId];
+        for (let i = 2; i < cur.length; i += 2) {
+          next.push(simPairWinner(cur[i], cur[i+1]));
+        }
+        br.rounds[run.round + 1] = next;
+        return {ok: won};
+      }
 
       const COUNTRY_META = {
         VN: { flag: '🇻🇳', code: 'VIE', name: 'Việt Nam' },
@@ -1773,13 +1995,18 @@ function startMatch(mode, opts={}){
   const tour = mode === 'tour' ? TOURNAMENTS.find(t => t.id === save.run.id) : null;
   const run = tour ? save.run : null;
   // khóa độ khó và VĐV cho đến khi trận giải kết thúc
-  if (run) { if (run.diff === undefined) run.diff = clamp(TOURNAMENTS.indexOf(tour) < 2 ? save.diff : save.diff+1, 0, 2); run.me = run.me || save.userId; }
-  M = {mode, tour, score:run && run.score ? [...run.score] : [0,0], server:run && run.server || 0, target:tour ? tour.targetPoints : save.pts,
+  if (run) {
+    if (run.diff === undefined) run.diff = clamp(TOURNAMENTS.indexOf(tour) < 6 ? save.diff : save.diff+1, 0, 2);
+    run.me = run.me || save.userId;
+    if (!run.bracket) run.bracket = buildTourBracket(tour, run.me);
+  }
+  M = {mode, tour, bo3:!!tour, sets:run && run.sets ? [...run.sets] : [0,0], setHistory:run && run.setHistory ? [...run.setHistory] : [],
+    score:run && run.score ? [...run.score] : [0,0], server:run && run.server || 0, target:tour ? tour.targetPoints : save.pts,
     diff:run ? run.diff : save.diff, tut:mode === 'tutorial' ? {i:0, ok:false, hit:false, part:0} : null,
     state:'serve', timer:0, paused:false, rally:0, streak:0, shot:0, msg:'', msgT:0, shake:0, netShake:0, slow:0, banner:null, ump:null, camX:NET, camY:FLOOR, freeze:0, fx:[], rings:[], trail:[],
     shuttle:{x:0,y:0,vx:0,vy:0,hitter:0,kind:'clear',live:false}, f:[]};
   if (opts.net) { M.net = opts.net; M.me = opts.me; M.evq = []; }
-  const oppId = tour ? tour.opponents[save.run.round] : save.aiId;
+  const oppId = tour ? currentTourOpponent(tour, run) : save.aiId;
   const ids = opts.ids || [run ? run.me : save.userId, oppId];
   M.f = [makeFighter(0, ids[0], true), makeFighter(1, ids[1], mode === 'two')];
   if (run && run.vitals) M.f.forEach((f,i) => Object.assign(f, run.vitals[i]));
@@ -1919,9 +2146,10 @@ function endRally(winner, why){
   const prevServer = M.server;
   M.score[winner]++; M.server = winner;
   for (const f of M.f) f.energy = Math.min(100, f.energy + 26);
-  if (M.mode === 'tour') { Object.assign(save.run, {score:[...M.score], server:winner, live:false, vitals:M.f.map(f => ({energy:f.energy, power:f.power}))}); persist(); }
+  if (M.mode === 'tour') { Object.assign(save.run, {score:[...M.score], sets:[...M.sets], setHistory:[...M.setHistory], server:winner, live:false, vitals:M.f.map(f => ({energy:f.energy, power:f.power}))}); persist(); }
   const mine = M.mode === 'two' || winner === 0;
-  const isWin = checkWinner() >= 0;
+  const setWin = checkWinner() >= 0;
+  const isWin = setWin && (!M.bo3 || M.sets[winner] >= 1);
   if (isWin) M.slow = 0.55;
   const isFault = why === 'RÚC LƯỚI' || why === 'RA NGOÀI' || why === 'KHÔNG QUA LƯỚI';
   const callTxt = isFault ? (why === 'RA NGOÀI' ? 'OUT!' : 'FAULT!') : (prevServer !== winner ? 'SERVICE OVER' : 'POINT!');
@@ -1931,7 +2159,7 @@ function endRally(winner, why){
     else if (prevServer !== winner) play('serviceOver', .82);
   }
   M.banner = {
-    title: isWin ? `🏆 ${M.f[winner].p.name} THẮNG!` : `+1 ĐIỂM • ${M.f[winner].p.code}`,
+    title: isWin ? `🏆 ${M.f[winner].p.name} THẮNG!` : setWin ? `🔥 THẮNG SET ${M.setHistory.length + 1} • ${M.f[winner].p.code}` : `+1 ĐIỂM • ${M.f[winner].p.code}`,
     sub: `${why} • ${M.score[0]} - ${M.score[1]}`,
     col: isWin ? '#ffd34d' : (mine ? '#34d399' : '#fb7185'),
     t: 1.35, maxT: 1.35
@@ -1947,7 +2175,10 @@ function checkWinner(){
 function finish(w){
   SFX.cheer(2);
   M.state = 'over';
-  const won = w === 0, line = `${M.score[0]} - ${M.score[1]}`;
+  const won = w === 0;
+  const line = M.bo3 && M.setHistory.length
+    ? `${M.sets[0]}-${M.sets[1]} (${M.setHistory.map(s => s[0]+'-'+s[1]).join(', ')})`
+    : `${M.score[0]} - ${M.score[1]}`;
   const again = ['Đấu lại', () => startMatch(M.mode), true], menu = ['Menu', () => show('home')];
   if (M.net) { netSend({t:'over', w, sc:[...M.score]}); return overlay(`${M.f[w].p.flag} ${M.f[w].p.name} thắng!`, line, [['Đấu lại', hostStart, true], ['Menu', leaveOnline]]); }
   if (M.mode === 'two') return overlay(`${M.f[w].p.flag} ${M.f[w].p.name} thắng!`, line, [again, menu]);
@@ -1955,34 +2186,77 @@ function finish(w){
   save.coins += gain; save[won ? 'wins' : 'losses']++; save.rep = Math.min(100, save.rep + (won ? 6 : 2));
   news(`${M.f[0].p.name} ${won ? 'thắng' : 'thua'} ${M.f[1].p.name} ${line}`, `Nhận ${gain} xu.`);
   if (M.mode !== 'tour') { persist(); return overlay(won ? 'CHIẾN THẮNG!' : 'THẤT BẠI', `${line} • +${gain} xu`, [again, menu]); }
-  const t = M.tour;
-  for (const k of ['score','server','live','vitals','penalty','diff','me']) delete save.run[k];
-  if (!won) {
-    const r = ROUND_NAMES[save.run.round]; save.run = null; persist();
-    return overlay('DỪNG BƯỚC', `Thua ${line} ở ${r}, ${t.name}. +${gain} xu`, [['Thử lại giải', () => startTour(t.id), true], menu]);
+  const t = M.tour, rNames = tourRoundNames(t);
+  const diffPts = M.setHistory.reduce((acc, s) => acc + (s[0] - s[1]), 0);
+  for (const k of ['score','sets','setHistory','server','live','vitals','penalty','diff','me']) delete save.run[k];
+  const isGroupStage = save.run.bracket && save.run.bracket.type === 'wtf' && save.run.round < 3;
+  const adv = advanceTourState(t, save.run, won, diffPts);
+  if ((!won && !isGroupStage) || adv.eliminatedGroup) {
+    const r = rNames[save.run.round]; save.run = null; persist();
+    const whyOut = adv.eliminatedGroup ? `Xếp hạng ${adv.rank} Bảng A — dừng bước ở vòng bảng` : `Thua ${line} ở ${r}`;
+    return overlay('DỪNG BƯỚC', `${whyOut}, ${t.name}. +${gain} xu`, [['Thử lại giải', () => startTour(t.id), true], menu]);
   }
-  if (save.run.round >= ROUND_NAMES.length-1) {
+  if (save.run.round >= rNames.length - 1) {
     if (!save.wonIds.includes(t.id)) save.wonIds.push(t.id);
-    const prize = Number(t.prize.replace(/\D/g,''));
+    const prize = Number(String(t.prize).replace(/\D/g,'')) || 500000;
     save.points += t.points; save.prizeMoney += prize; save.coins += 2000; save.rep = Math.min(100, save.rep+12); save.run = null;
     news(`🏆 Vô địch ${t.name}!`, `+${t.points} điểm, ${t.prize}.`); persist();
     return overlay('🏆 VÔ ĐỊCH!', `${t.name} • ${line}<br>+${t.points} điểm ranking, ${t.prize}, +${gain+2000} xu`, [['Chọn giải khác', () => show('tour'), true], menu]);
   }
   save.run.round++; persist();
-  const nx = profile(t.opponents[save.run.round]);
-  overlay(`THẮNG ${ROUND_NAMES[save.run.round-1].toUpperCase()}!`, `${line} • +${gain} xu<br>Tiếp theo: ${ROUND_NAMES[save.run.round]} gặp ${nx.flag} ${esc(nx.name)}`,
-    [[`Vào ${ROUND_NAMES[save.run.round]}`, () => startMatch('tour'), true], menu]);
+  const nx = profile(currentTourOpponent(t, save.run));
+  const prevLabel = rNames[save.run.round - 1].toUpperCase();
+  overlay(won ? `THẮNG ${prevLabel}!` : `XONG ${prevLabel}`, `${line} • +${gain} xu<br>Tiếp theo: <b>${rNames[save.run.round]}</b> gặp ${nx.flag} ${esc(nx.name)}`,
+    [[`Vào ${rNames[save.run.round]}`, () => startMatch('tour'), true], ['Xem nhánh đấu', () => { show('tour'); showBracket(t.id); }], menu]);
 }
-const runHasProgress = (r) => !!r && (r.round > 0 || r.live || (r.score || []).some(Boolean));
-const runScore = (r) => r.score && r.score.some(Boolean) ? ` (${r.score[0]}-${r.score[1]})` : '';
+const runHasProgress = (r) => !!r && (r.round > 0 || r.live || (r.score || []).some(Boolean) || (r.sets || []).some(Boolean));
+const runScore = (r) => {
+  if (r.sets && r.sets.some(Boolean)) return ` (Set ${r.sets[0]}-${r.sets[1]} • ${r.score ? r.score[0]+'-'+r.score[1] : '0-0'})`;
+  return r.score && r.score.some(Boolean) ? ` (${r.score[0]}-${r.score[1]})` : '';
+};
 function startTour(id){
-  const old = save.run;
-  const enter = () => { closeDialog(); if (!save.run || save.run.id !== id) save.run = {id, round:0}; persist(); startMatch('tour'); };
+  const old = save.run, t = TOURNAMENTS.find(x => x.id === id);
+  const enter = () => {
+    closeDialog();
+    if (!save.run || save.run.id !== id) save.run = {id, round:0, bracket:buildTourBracket(t, save.userId)};
+    persist(); startMatch('tour');
+  };
   if (!old || old.id === id || !runHasProgress(old)) return enter();
-  const o = TOURNAMENTS.find(t => t.id === old.id), n = TOURNAMENTS.find(t => t.id === id);
+  const o = TOURNAMENTS.find(x => x.id === old.id);
   if (!o) return enter();
-  dialog('BỎ GIẢI ĐANG DỞ?', `Bạn đang ở <b>${ROUND_NAMES[old.round]}</b>${runScore(old)} của ${esc(o.name)}.<br>Tham gia ${esc(n.name)} sẽ <b>mất toàn bộ tiến trình</b> giải đó.`,
+  const oNames = tourRoundNames(o);
+  dialog('BỎ GIẢI ĐANG DỞ?', `Bạn đang ở <b>${oNames[old.round] || 'Vòng đấu'}</b>${runScore(old)} của ${esc(o.name)}.<br>Tham gia ${esc(t.name)} sẽ <b>mất toàn bộ tiến trình</b> giải đó.`,
     [['Đánh tiếp giải cũ', () => { closeDialog(); startTour(old.id); }, true], ['Bỏ và tham gia giải mới', enter], ['Hủy', closeDialog]]);
+}
+function showBracket(id){
+  const t = TOURNAMENTS.find(x => x.id === id); if (!t) return;
+  const run = save.run && save.run.id === id ? save.run : null;
+  const rNames = tourRoundNames(t);
+  let htmlBody = '';
+  if (run && run.bracket && run.bracket.type === 'wtf') {
+    const br = run.bracket, st = br.standings;
+    const renderGrp = (title, grp) => `<div style="text-align:left;margin-bottom:10px"><b>${title}</b>` +
+      [...grp].sort((a,b) => (st[b].w - st[a].w) || (st[b].diff - st[a].diff)).map((pid, idx) => {
+        const p = profile(pid), s = st[pid], me = pid === (run.me || save.userId);
+        return `<div style="display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px;margin-top:3px;background:${me ? '#ffce3d22' : '#0a1424aa'}"><span>${idx+1}. ${p.flag} ${esc(p.name)}</span><span>${s.w}T-${s.l}B (${s.diff>=0?'+':''}${s.diff})</span></div>`;
+      }).join('') + '</div>';
+    htmlBody = renderGrp('Bảng A', br.groupA) + renderGrp('Bảng B', br.groupB);
+  } else if (run && run.bracket && run.bracket.rounds) {
+    const br = run.bracket;
+    htmlBody = `<div class="rounds" style="text-align:left;max-height:52vh;overflow:auto">` +
+      br.rounds.map((arr, ri) => {
+        const pairs = [];
+        for (let i = 0; i < Math.min(arr.length, 8); i += 2) {
+          const p1 = profile(arr[i]), p2 = profile(arr[i+1]);
+          pairs.push(`${p1.flag} ${esc(p1.name)} <span style="opacity:.6">vs</span> ${p2.flag} ${esc(p2.name)}`);
+        }
+        const extra = arr.length > 8 ? ` (+${(arr.length-8)/2} cặp khác)` : '';
+        return `<div class="${ri < run.round ? 'done' : ri === run.round ? 'now' : ''}" style="flex-direction:column;align-items:flex-start;gap:2px"><b>${rNames[ri]}${extra}</b><span style="font-size:.76rem">${pairs.join(' • ')}</span></div>`;
+      }).join('') + `</div>`;
+  } else {
+    htmlBody = `<div class="rounds" style="text-align:left">${rNames.map((rn, i) => `<div><span>${rn}</span><span>${i === rNames.length-1 ? 'Tranh Cúp Vô Địch' : 'Thể thức 3 set (21 điểm)'}</span></div>`).join('')}</div>`;
+  }
+  dialog(`Nhánh đấu • ${t.name}`, htmlBody, [['Đóng', closeDialog, true]]);
 }
 // rời trận giải khi cầu đang bay (kể cả tải lại trang) thì pha đó tính cho đối thủ
 function settleRun(){
@@ -2151,7 +2425,21 @@ function update(dt){
     M.timer -= dt;
     if (M.timer <= 0) {
       if (M.tut && M.tut.i >= TUTORIAL.length) return tutDone();
-      const w = checkWinner(); if (w >= 0) finish(w); else setupServe(); hud();
+      const w = checkWinner();
+      if (w >= 0) {
+        if (M.bo3) {
+          M.sets[w]++; M.setHistory.push([...M.score]);
+          if (M.sets[w] >= 2) finish(w);
+          else {
+            M.score = [0, 0]; M.server = w;
+            for (const f of M.f) f.energy = 100;
+            if (M.mode === 'tour') { Object.assign(save.run, {score:[0,0], sets:[...M.sets], setHistory:[...M.setHistory], server:w, live:false}); persist(); }
+            setupServe();
+            say(`SET ${M.setHistory.length + 1}${M.setHistory.length === 2 ? ' (QUYẾT ĐỊNH)' : ''}!`, 1.8);
+          }
+        } else finish(w);
+      } else setupServe();
+      hud();
     }
   }
   if (M.tut && M.state === 'serve') tutStep();
@@ -3100,8 +3388,37 @@ function loop(now){
 
 // ==================== HUD, ĐIỀU KHIỂN ====================
 function hud(){
-  M.f.forEach((f,i) => { $('f'+i).innerHTML = faceSvg(f.p, false); $('n'+i).textContent = innerWidth < 900 ? f.p.code.split('• ').pop() : f.p.name; $('s'+i).textContent = M.mode === 'practice' ? (i ? save.best : M.streak) : M.tut ? '–' : M.score[i]; });
-  $('info').innerHTML = M.tut ? 'HƯỚNG DẪN' : M.mode === 'practice' ? 'LUYỆN TẬP<br>chuỗi / kỷ lục' : M.mode === 'tour' ? `${esc(M.tour.grade)}<br>${ROUND_NAMES[save.run ? save.run.round : 4]}` : `${M.target} ĐIỂM<br>${M.mode === 'two' ? (M.net ? 'online' : '2 người') : DIFF[M.diff].name}`;
+  const showScore = M.mode !== 'practice' && !M.tut;
+  M.f.forEach((f,i) => {
+    $('f'+i).textContent = f.p.flag || '🏸';
+    const shortNm = f.p.code.includes('•') ? f.p.code.split('•').pop().trim() : f.p.name;
+    $('n'+i).textContent = innerWidth < 680 ? shortNm : f.p.name;
+    if ($('rn'+i)) $('rn'+i).textContent = shortNm;
+    $('s'+i).textContent = M.mode === 'practice' ? (i ? save.best : M.streak) : M.tut ? '–' : M.score[i];
+    if ($('sv'+i)) $('sv'+i).classList.toggle('on', showScore && M.server === i);
+    if ($('sets'+i)) {
+      if (M.bo3) {
+        const hist = (M.setHistory || []).map(sh => `<span class="pb-set ${sh[i] > sh[1-i] ? 'win' : ''}">${sh[i]}</span>`).join('');
+        $('sets'+i).innerHTML = `<span class="pb-set ${M.sets[i] > M.sets[1-i] ? 'win' : ''}">${M.sets[i]}</span>` + hist;
+      } else {
+        $('sets'+i).innerHTML = '';
+      }
+    }
+  });
+  let gpBadge = '';
+  if (showScore && (M.state === 'serve' || M.state === 'rally')) {
+    const gp0 = (M.score[0] >= M.target - 1 && M.score[0] > M.score[1]) || M.score[0] === M.target + 8;
+    const gp1 = (M.score[1] >= M.target - 1 && M.score[1] > M.score[0]) || M.score[1] === M.target + 8;
+    if (gp0 || gp1) {
+      const mp = M.bo3 && ((gp0 && M.sets[0] === 1) || (gp1 && M.sets[1] === 1));
+      gpBadge = `<br><span class="bwf-gp ${mp ? 'mp' : ''}">${mp ? 'MATCH POINT' : 'GAME POINT'}</span>`;
+    }
+  }
+  const setNum = M.bo3 ? `SET ${(M.setHistory ? M.setHistory.length : 0) + 1}` : '';
+  $('info').innerHTML = M.tut ? 'HƯỚNG DẪN'
+    : M.mode === 'practice' ? 'LUYỆN TẬP<br>chuỗi / kỷ lục'
+    : M.mode === 'tour' ? `${esc(M.tour.grade)} • ${tourRoundNames(M.tour)[save.run ? save.run.round : 0]}<br>${setNum}${gpBadge}`
+    : `${M.target} ĐIỂM • ${M.mode === 'two' ? (M.net ? 'ONLINE' : '2 NGƯỜI') : DIFF[M.diff].name.toUpperCase()}${gpBadge}`;
 }
 function meters(){ M.f.forEach((f,i) => { $('e'+i).style.width = f.energy+'%'; const p = $('p'+i); p.firstElementChild.style.width = f.power+'%'; p.classList.toggle('full', f.power >= 100); }); }
 function buildPads(){
@@ -3325,7 +3642,7 @@ const renderers = {
     $('hCoins').textContent = `${save.coins.toLocaleString('vi-VN')} xu`; $('hRep').textContent = `Danh tiếng ${save.rep}`; $('hRec').textContent = `${save.wins} thắng • ${save.losses} thua`;
     $('hVs').innerHTML = [[save.userId,'','BẠN'],[save.aiId,'op','ĐỐI THỦ']].map(([id,c,l]) => { const p = profile(id); return `<button class="ath ${c}" data-go="roster"><span>${l}</span><i>${faceSvg(p)}</i><b>${esc(p.name)}</b><span>Đổi ›</span></button>`; }).join('<div class="vs">VS</div>');
     const t = save.run && TOURNAMENTS.find(t => t.id === save.run.id);
-    $('hTour').textContent = t ? `Đang dở: ${t.grade}, ${ROUND_NAMES[save.run.round]}${runScore(save.run)}` : '6 giải đấu, 5 vòng';
+    $('hTour').textContent = t ? `Đang dở: ${t.grade}, ${tourRoundNames(t)[save.run.round]}${runScore(save.run)}` : `${TOURNAMENTS.length} giải đấu thế giới`;
     chips($('optDiff'), DIFF.map((d,i) => [i,d.name]), save.diff, v => { save.diff = v; persist(); renderers.home(); });
     chips($('optPts'), [[7,'7'],[11,'11'],[15,'15'],[21,'21']], save.pts, v => { save.pts = v; persist(); renderers.home(); });
     chips($('optMark'), [[true,'Bật'],[false,'Tắt']], save.mark, v => { save.mark = v; persist(); renderers.home(); });
@@ -3349,12 +3666,25 @@ const renderers = {
     }).join('');
   },
   tour(){
-    $('tInfo').textContent = `${save.points.toLocaleString('vi-VN')} điểm ranking • $${save.prizeMoney.toLocaleString('en-US')} tiền thưởng • ${save.wonIds.length} cúp`;
-    $('tGrid').innerHTML = TOURNAMENTS.map(t => {
+    $('tInfo').innerHTML = `${save.points.toLocaleString('vi-VN')} điểm ranking • $${save.prizeMoney.toLocaleString('en-US')} tiền thưởng • ${save.wonIds.length} cúp<div class="row" id="tFilter" style="margin-top:8px"></div>`;
+    chips($('tFilter'), [['all','Tất cả'],['major','Major / Finals'],['1000','Super 1000'],['750','Super 750'],['500','Super 500'],['300','Super 300'],['100','Super 100']], filters.t || 'all', v => { filters.t = v; renderers.tour(); });
+    const list = TOURNAMENTS.filter(t => {
+      const f = filters.t || 'all';
+      if (f === 'all') return true;
+      if (f === 'major') return /Grade 1|Finals/.test(t.grade);
+      return t.grade.includes('Super ' + f);
+    });
+    $('tGrid').innerHTML = list.map(t => {
       const run = save.run && save.run.id === t.id;
-      return `<div class="card ${run ? 'sel' : ''}">${title(save.wonIds.includes(t.id) ? '🏆' : '🏟️', '#ffce3d', t.name, `${esc(t.city)} • ${t.prize} • ${t.targetPoints} điểm`)}
-      <div class="rounds">${t.opponents.map((id,i) => { const p = profile(id), c = run && i < save.run.round ? 'done' : run && i === save.run.round ? 'now' : ''; return `<div class="${c}"><span>${c === 'done' ? '✓ ' : ''}${ROUND_NAMES[i]}</span><span>${p.flag} ${esc(p.name)}</span></div>`; }).join('')}</div>
-      <button class="gold" data-tour="${t.id}">${run ? 'Đánh tiếp ' + ROUND_NAMES[save.run.round] + runScore(save.run) : 'Tham gia'}</button></div>`;
+      const rNames = tourRoundNames(t);
+      const curOpp = run ? profile(currentTourOpponent(t, save.run)) : null;
+      return `<div class="card ${run ? 'sel' : ''}">${title(save.wonIds.includes(t.id) ? '🏆' : '🏟️', '#ffce3d', t.name, `${esc(t.grade)} • ${esc(t.city)} • ${t.prize} • Bo3 (${t.targetPoints}đ)`)}
+      <div class="rounds">${rNames.map((rn, i) => {
+        const c = run && i < save.run.round ? 'done' : run && i === save.run.round ? 'now' : '';
+        const right = run && i === save.run.round && curOpp ? `${curOpp.flag} ${esc(curOpp.name)}` : c === 'done' ? 'Đã thắng' : 'Bốc thăm nhánh';
+        return `<div class="${c}"><span>${c === 'done' ? '✓ ' : ''}${rn}</span><span>${right}</span></div>`;
+      }).join('')}</div>
+      <div class="row"><button class="gold" data-tour="${t.id}">${run ? 'Đánh tiếp ' + rNames[save.run.round] + runScore(save.run) : 'Tham gia'}</button><button data-bracket="${t.id}">Nhánh đấu</button></div></div>`;
     }).join('');
   },
   career(){
@@ -3396,6 +3726,7 @@ document.addEventListener('click', e => {
     if (!save.unlockedGear.includes(g.id)) { if (save.coins < g.price) return; save.coins -= g.price; save.unlockedGear.push(g.id); }
     save.equippedGear[g.slot] = g.id; persist(); renderers.gear();
   } else if (d.tour) startTour(d.tour);
+  else if (d.bracket) showBracket(d.bracket);
   else if (d.club) { save.clubId = d.club; persist(); renderers.career(); }
   else if (d.sp) { const s = SPONSORS.find(x => x.id === d.sp), g = gearById(s.giftGearId); save.sponsorId = s.id; if (!save.unlockedGear.includes(g.id)) save.unlockedGear.push(g.id); save.equippedGear[g.slot] = g.id; persist(); renderers.career(); }
 });
