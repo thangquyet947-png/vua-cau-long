@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Vua Cầu Lông</title>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,700;0,800;0,900;1,900&display=swap">
 <style>
 :root{--bg:#0a1424;--card:#13223b;--card2:#1a2d4c;--line:#2a416a;--txt:#f4f8ff;--mut:#a9bcd8;--gold:#ffce3d;--green:#2fd596;--red:#ff6477;--blue:#4cb4ff;--purple:#a58bff}
@@ -186,6 +187,8 @@ button.on{background:#c9f73a1f}
 @media (orientation:landscape) and (max-height:520px){#home .scroll{padding:10px 14px 20px}#home .wrap{gap:8px}.head h1{font-size:1.15rem}.head .pill{padding:3px 10px;font-size:.72rem}
  .hero{padding:10px;gap:8px}.ath{padding:6px;gap:1px}.ath i{width:48px;height:48px;font-size:1.6rem;border-radius:14px}.ath b{font-size:.85rem}.ath span{font-size:.66rem}.vs{width:34px;height:34px;font-size:.8rem}.play{font-size:1.1rem;padding:10px}.hero .guide{padding:5px 12px;font-size:.74rem}
  .menu{grid-template-columns:1fr 1fr;gap:6px}.menu button{grid-template-columns:1fr;justify-items:start;align-content:center;gap:3px;padding:8px 10px}.menu i{grid-row:auto;width:32px;height:32px;font-size:1.1rem}.menu b{font-size:.76rem}.menu span{display:none}}
+#olJoinId{flex:1;min-width:0;background:#0a1424;border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-transform:uppercase;letter-spacing:.2em;font-weight:800}
+.olcode{font-size:2.2rem;font-weight:900;letter-spacing:.3em;color:var(--gold);text-align:center}
 </style>
 </head>
 <body>
@@ -200,6 +203,7 @@ button.on{background:#c9f73a1f}
   <button data-go="roster" style="--c:#4cb4ff"><i>🧑</i><b>Vận Động Viên</b><span>Chọn bạn và đối thủ</span></button>
   <button data-go="gear" style="--c:#a58bff"><i>🎒</i><b>Kho Đồ</b><span>Vợt, giày, áo, cước</span></button>
   <button data-go="career" style="--c:#ff9d4c"><i>🎓</i><b>Học Viện</b><span>Tự tạo VĐV, ký hợp đồng</span></button>
+  <button data-go="online" style="--c:#38e0ff"><i>🌐</i><b>Online</b><span>Tạo phòng, nhập mã</span></button>
  </div>
  </div>
  <div class="card"><h3>⚙️ Cài đặt trận đấu</h3><div class="settings">
@@ -231,6 +235,13 @@ button.on{background:#c9f73a1f}
    <label>Màu áo<input id="cShirt" type="color"></label><label>Màu viền<input id="cTrim" type="color"></label>
   </div><div class="stats" id="cStats"></div><div class="row"><button class="gold" id="cSave">Lưu và dùng VĐV này</button><button id="cDrill">🏋️ Tập luyện (250 xu)</button></div></div>
   <h3>Câu lạc bộ</h3><div class="grid" id="cClubs"></div><h3>Nhà tài trợ</h3><div class="grid" id="cSponsors"></div>
+ </div></div></section>
+
+<section id="online" class="screen"><div class="top"><button data-go="home">← Menu</button><h2>Chơi online</h2></div>
+ <div class="scroll"><div class="wrap">
+  <div class="card"><h3>Tạo phòng</h3><div class="sub">Bạn là chủ phòng. Gửi mã cho bạn bè để họ vào.</div><div class="row"><button class="gold" id="olCreate">Tạo phòng</button></div><div class="olcode" id="olCode"></div></div>
+  <div class="card"><h3>Vào phòng</h3><div class="row"><input id="olJoinId" maxlength="5" placeholder="Mã phòng" autocomplete="off"><button class="gold" id="olJoin">Vào</button></div></div>
+  <div class="sub" id="olStatus"></div>
  </div></div></section>
 
 <section id="match" class="screen">
@@ -1450,8 +1461,10 @@ function startMatch(mode, opts={}){
     diff:run ? run.diff : save.diff, tut:mode === 'tutorial' ? {i:0, ok:false, hit:false, part:0} : null,
     state:'serve', timer:0, paused:false, rally:0, streak:0, shot:0, msg:'', msgT:0, shake:0, freeze:0, fx:[], trail:[],
     shuttle:{x:0,y:0,vx:0,vy:0,hitter:0,kind:'clear',live:false}, f:[]};
+  if (opts.net) { M.net = opts.net; M.me = opts.me; M.evq = []; }
   const oppId = tour ? tour.opponents[save.run.round] : save.aiId;
-  M.f = [makeFighter(0, run ? run.me : save.userId, true), makeFighter(1, oppId, mode === 'two')];
+  const ids = opts.ids || [run ? run.me : save.userId, oppId];
+  M.f = [makeFighter(0, ids[0], true), makeFighter(1, ids[1], mode === 'two')];
   if (run && run.vitals) M.f.forEach((f,i) => Object.assign(f, run.vitals[i]));
   keys.forEach(k => k.l = k.r = 0);
   show('match'); buildPads(); closeOverlay(); tutPanel(); setupServe(); hud(); meters();
@@ -1480,6 +1493,7 @@ function say(msg, t=1){ M.msg = msg; M.msgT = t; }
 
 function press(i, act){
   if (!M || M.paused || M.state === 'over') return;
+  if (M.net === 'guest') return netSend({t:'p', a:act});
   const f = M.f[i];
   if (!f || !f.human) return;
   if (act === 'jump') jump(f);
@@ -1588,6 +1602,7 @@ function finish(w){
   M.state = 'over';
   const won = w === 0, line = `${M.score[0]} - ${M.score[1]}`;
   const again = ['Đấu lại', () => startMatch(M.mode), true], menu = ['Menu', () => show('home')];
+  if (M.net) { netSend({t:'over', w, sc:[...M.score]}); return overlay(`${M.f[w].p.flag} ${M.f[w].p.name} thắng!`, line, [['Đấu lại', hostStart, true], ['Menu', leaveOnline]]); }
   if (M.mode === 'two') return overlay(`${M.f[w].p.flag} ${M.f[w].p.name} thắng!`, line, [again, menu]);
   const gain = stipend() + (won ? 450 : 90) + M.score[0]*(won ? 20 : 10);
   save.coins += gain; save[won ? 'wins' : 'losses']++; save.rep = Math.min(100, save.rep + (won ? 6 : 2));
@@ -1982,7 +1997,8 @@ let last = performance.now(), acc = 0;
 function loop(now){
   const d = Math.min(.05, (now-last)/1000); last = now;
   if ($('match').classList.contains('active') && M) {
-    if (!M.paused && M.state !== 'over') { acc += M.tut ? d*.75 : d; /* hướng dẫn chạy chậm hơn một chút */ while (acc >= DT) { update(DT); acc -= DT; } meters(); }
+    if (M.net === 'guest') meters();
+    else if (!M.paused && M.state !== 'over') { acc += M.tut ? d*.75 : d; /* hướng dẫn chạy chậm hơn một chút */ while (acc >= DT) { update(DT); acc -= DT; } meters(); if (M.net === 'host') netTick(now); }
     render(now);
   }
   requestAnimationFrame(loop);
@@ -1991,11 +2007,11 @@ function loop(now){
 // ==================== HUD, ĐIỀU KHIỂN ====================
 function hud(){
   M.f.forEach((f,i) => { $('f'+i).textContent = f.p.flag; $('n'+i).textContent = innerWidth < 900 ? f.p.code.split('• ').pop() : f.p.name; $('s'+i).textContent = M.mode === 'practice' ? (i ? save.best : M.streak) : M.tut ? '–' : M.score[i]; });
-  $('info').innerHTML = M.tut ? 'HƯỚNG DẪN' : M.mode === 'practice' ? 'LUYỆN TẬP<br>chuỗi / kỷ lục' : M.mode === 'tour' ? `${esc(M.tour.grade)}<br>${ROUND_NAMES[save.run ? save.run.round : 4]}` : `${M.target} ĐIỂM<br>${M.mode === 'two' ? '2 người' : DIFF[M.diff].name}`;
+  $('info').innerHTML = M.tut ? 'HƯỚNG DẪN' : M.mode === 'practice' ? 'LUYỆN TẬP<br>chuỗi / kỷ lục' : M.mode === 'tour' ? `${esc(M.tour.grade)}<br>${ROUND_NAMES[save.run ? save.run.round : 4]}` : `${M.target} ĐIỂM<br>${M.mode === 'two' ? (M.net ? 'online' : '2 người') : DIFF[M.diff].name}`;
 }
 function meters(){ M.f.forEach((f,i) => { $('e'+i).style.width = f.energy+'%'; const p = $('p'+i); p.firstElementChild.style.width = f.power+'%'; p.classList.toggle('full', f.power >= 100); }); }
 function buildPads(){
-  const two = M.mode === 'two';
+  const two = M.mode === 'two' && !M.net;
   $('match').classList.toggle('two', two);
   const icon = {l:'◀',r:'▶',jump:'⤒',drop:'🪶',clear:'🌙',smash:'💥'};
   const btn = (p,a,cls,label,key) => `<button class="${cls}" data-p="${p}" data-a="${a}" aria-label="${label}"><em>${icon[a]}</em>${label}<small>${key}</small></button>`;
@@ -2005,9 +2021,9 @@ function buildPads(){
     ? `<div class="pad">${move(0,['A','D'])}${act(0,['W','F','G','H'])}</div><div class="pad">${act(1,['▲','J','K','L'])}${move(1,['◀','▶'])}</div>`
     : `<div class="pad">${move(0,['A','D'])}</div><div class="pad">${act(0,['W','J','K','Space'])}</div>`;
   $('pads').querySelectorAll('button').forEach(b => {
-    const p = +b.dataset.p, a = b.dataset.a;
-    const up = () => { b.classList.remove('press'); if (a === 'l' || a === 'r') keys[p][a] = 0; };
-    b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} b.classList.add('press'); if (a === 'l' || a === 'r') keys[p][a] = 1; else press(p,a); });
+    const p = M.net ? M.me : +b.dataset.p, a = b.dataset.a;
+    const up = () => { b.classList.remove('press'); if (a === 'l' || a === 'r') setKey(p, a, 0); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} b.classList.add('press'); if (a === 'l' || a === 'r') setKey(p, a, 1); else press(p,a); });
     ['pointerup','pointercancel','lostpointercapture'].forEach(n => b.addEventListener(n, up));
     b.addEventListener('contextmenu', e => e.preventDefault());
   });
@@ -2018,11 +2034,11 @@ function onKey(e, down){
   if (down && e.code === 'Escape' && $('dlg').classList.contains('open')) return closeDialog();
   if (!M || !$('match').classList.contains('active')) return;
   if (down && (e.code === 'KeyP' || e.code === 'Escape')) return setPause(!M.paused);
-  const m = (M.mode === 'two' ? DUO : SOLO)[e.code];
+  const m = (M.mode === 'two' && !M.net ? DUO : SOLO)[e.code];
   if (!m || $('ov').classList.contains('open')) return;
   e.preventDefault();
-  if (m[1] === 'l' || m[1] === 'r') keys[m[0]][m[1]] = down ? 1 : 0;
-  else if (down && !e.repeat) press(m[0], m[1]);
+  if (m[1] === 'l' || m[1] === 'r') setKey(M.net ? M.me : m[0], m[1], down ? 1 : 0);
+  else if (down && !e.repeat) press(M.net ? M.me : m[0], m[1]);
 }
 function overlay(title, body, actions){
   keys.forEach(k => k.l = k.r = 0);
@@ -2034,6 +2050,7 @@ function overlay(title, body, actions){
 function closeOverlay(){ $('ov').classList.remove('open'); }
 function setPause(p){
   if (!M || M.state === 'over') return;
+  if (M.net) { if (p) dialog('Thoát trận online?', 'Trận sẽ kết thúc cho cả hai bên.', [['Ở lại', closeDialog, true], ['Thoát', leaveOnline]]); return; }
   M.paused = p;
   if (!p) return closeOverlay();
   const tour = M.mode === 'tour';
@@ -2143,8 +2160,86 @@ $('mute').onclick = () => { save.sound = !save.sound; $('mute').textContent = sa
 $('mute').textContent = save.sound ? '🔊' : '🔇';
 addEventListener('keydown', e => onKey(e, true));
 addEventListener('keyup', e => onKey(e, false));
-addEventListener('blur', () => keys.forEach(k => k.l = k.r = 0));
-document.addEventListener('visibilitychange', () => { if (document.hidden && M) setPause(true); });
+addEventListener('blur', () => { keys.forEach(k => k.l = k.r = 0); if (M && M.net === 'guest') { setKey(1,'l',0); setKey(1,'r',0); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && M && !M.net) setPause(true); });
+// ==================== ONLINE: chủ phòng chạy trận, khách gửi phím ====================
+const shareId = (id) => id === 'custom_academy' ? ROSTER[0].id : id;
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let net = null, lastSnap = 0;
+const olSay = (t) => { $('olStatus').textContent = t; };
+function netSend(o){ try { if (net && net.conn && net.conn.open) net.conn.send(o); } catch (e) {} }
+function netClose(){ if (net) { try { net.peer.destroy(); } catch (e) {} } net = null; }
+function leaveOnline(){ netClose(); show('home'); }
+function setKey(p, a, v){ if (M && M.net === 'guest') netSend({t:'k', a, v}); else keys[p][a] = v; }
+function netDropped(){
+  if (!net) return;
+  if (M && M.net) { M.state = 'over'; overlay('MẤT KẾT NỐI', 'Đối thủ đã thoát hoặc mất mạng.', [['Menu', leaveOnline, true]]); }
+  else { net.conn = null; olSay('Người chơi đã thoát.'); }
+}
+function hostStart(){
+  const ids = [shareId(save.userId), net.guestId];
+  startMatch('two', {net:'host', me:0, ids});
+  netSend({t:'start', ids, target:M.target});
+}
+function hostRecv(d){
+  if (!d) return;
+  if (d.t === 'hello') { net.guestId = shareId(String(d.id)); hostStart(); }
+  else if (!M || M.net !== 'host') return;
+  else if (d.t === 'k' && (d.a === 'l' || d.a === 'r')) keys[1][d.a] = d.v ? 1 : 0;
+  else if (d.t === 'p' && ['jump','drop','clear','smash'].includes(d.a)) press(1, d.a);
+}
+function guestRecv(d){
+  if (!d) return;
+  if (d.t === 'start') { startMatch('two', {net:'guest', me:1, ids:d.ids}); M.target = d.target; hud(); }
+  else if (!M || M.net !== 'guest') return;
+  else if (d.t === 's') applySnap(d);
+  else if (d.t === 'over') { M.state = 'over'; M.score = d.sc; hud(); overlay(`${M.f[d.w].p.flag} ${M.f[d.w].p.name} thắng!`, `${d.sc[0]} - ${d.sc[1]}`, [['Menu', leaveOnline, true]]); }
+}
+function netTick(now){
+  if (now - lastSnap < 33) return; lastSnap = now;
+  const s = M.shuttle, fa = (f) => [f.x, f.y, f.vx, f.vy, f.swing, f.swingKind, f.under, f.run, f.energy, f.power];
+  netSend({t:'s', st:M.state, sc:M.score, sv:M.server, m:M.msg, mt:M.msgT, sk:M.shake, f:M.f.map(fa), sh:[s.x, s.y, s.vx, s.vy, s.live, s.hitter, s.kind], ev:M.evq.splice(0)});
+}
+function applySnap(d){
+  if (M.state === 'over') return;
+  M.state = d.st; M.score = d.sc; M.server = d.sv; M.msg = d.m; M.msgT = d.mt; M.shake = d.sk;
+  d.f.forEach((a, i) => { const f = M.f[i]; [f.x, f.y, f.vx, f.vy, f.swing, f.swingKind, f.under, f.run, f.energy, f.power] = a; });
+  const s = M.shuttle; [s.x, s.y, s.vx, s.vy, s.live, s.hitter, s.kind] = d.sh;
+  M.trail.push({x:s.x, y:s.y}); if (M.trail.length > 16) M.trail.shift();
+  d.ev.forEach(e => SFX[e[0]] && SFX[e[0]](...e.slice(1)));
+  hud();
+}
+// ghi lại âm thanh ở máy chủ phòng để khách nghe giống hệt
+for (const k of Object.keys(SFX)) { const fn = SFX[k]; SFX[k] = (...a) => { if (M && M.net === 'host') M.evq.push([k, ...a]); return fn(...a); }; }
+renderers.online = () => { netClose(); $('olCode').textContent = ''; olSay(''); };
+const noLib = () => typeof Peer === 'undefined' && (olSay('Không tải được thư viện mạng. Kiểm tra Internet rồi thử lại.'), true);
+$('olCreate').onclick = () => {
+  netClose(); if (noLib()) return;
+  const code = Array.from({length:5}, () => CODE_CH[Math.random()*CODE_CH.length | 0]).join('');
+  $('olCode').textContent = ''; olSay('Đang tạo phòng...');
+  const peer = new Peer('vcl-' + code), me = net = {peer, conn:null};
+  peer.on('open', () => { $('olCode').textContent = code; olSay('Gửi mã này cho bạn bè. Đang chờ người vào...'); });
+  peer.on('error', e => olSay(e.type === 'unavailable-id' ? 'Mã bị trùng, bấm tạo lại.' : 'Lỗi mạng: ' + e.type));
+  peer.on('connection', c => {
+    if (net !== me || (me.conn && me.conn.open)) return c.close();
+    me.conn = c; c.on('data', hostRecv); c.on('close', netDropped);
+  });
+};
+$('olJoin').onclick = () => {
+  const code = $('olJoinId').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 5) return olSay('Mã phòng gồm 5 ký tự.');
+  netClose(); if (noLib()) return;
+  olSay('Đang vào phòng ' + code + '...');
+  const peer = new Peer(), me = net = {peer, conn:null};
+  const timer = setTimeout(() => { if (net === me && !(me.conn && me.conn.open)) { netClose(); olSay('Không vào được phòng. Kiểm tra lại mã hoặc mạng.'); } }, 12000);
+  peer.on('error', e => { clearTimeout(timer); olSay(e.type === 'peer-unavailable' ? 'Không tìm thấy phòng ' + code : 'Lỗi mạng: ' + e.type); });
+  peer.on('open', () => {
+    const c = peer.connect('vcl-' + code, {serialization:'json'});
+    c.on('open', () => { clearTimeout(timer); me.conn = c; c.send({t:'hello', id:shareId(save.userId)}); olSay('Đã vào phòng. Chờ chủ phòng bắt đầu...'); });
+    c.on('data', guestRecv); c.on('close', netDropped);
+  });
+};
+
 settleRun();
 show('home');
 requestAnimationFrame(loop);
