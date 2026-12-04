@@ -189,6 +189,20 @@ button.on{background:#c9f73a1f}
  .menu{grid-template-columns:1fr 1fr;gap:6px}.menu button{grid-template-columns:1fr;justify-items:start;align-content:center;gap:3px;padding:8px 10px}.menu i{grid-row:auto;width:32px;height:32px;font-size:1.1rem}.menu b{font-size:.76rem}.menu span{display:none}}
 #olJoinId{flex:1;min-width:0;background:#0a1424;border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-transform:uppercase;letter-spacing:.2em;font-weight:800}
 .olcode{font-size:2.2rem;font-weight:900;letter-spacing:.3em;color:var(--gold);text-align:center}
+.pads.moba{flex-direction:row!important;align-items:flex-end!important;justify-content:space-between!important;gap:0}
+.pads.moba>*{pointer-events:auto}
+.pads.moba{--u:1;--m:84px}
+@media (orientation:portrait){.pads.moba{--u:1;--m:72px}}
+@media (orientation:landscape) and (max-height:520px){.pads.moba{--u:.95;--m:68px}}
+.pads.moba .mv{gap:8px}
+.pads.moba .mv button{width:var(--m);height:var(--m);border-radius:20px;opacity:.8}
+.pads.moba .mv button em{font-size:1.9rem!important}
+.pads.moba .acts{display:block;position:relative;flex:none;width:calc(194px*var(--u));height:calc(170px*var(--u));gap:0}
+.pads.moba .acts button{position:absolute;width:calc(56px*var(--u));height:calc(56px*var(--u));opacity:.8}
+.pads.moba .acts button.k-smash{width:calc(84px*var(--u));height:calc(84px*var(--u));left:calc(96px*var(--u));top:calc(86px*var(--u))}
+.pads.moba .acts button.k-jump{left:calc(110px*var(--u));top:0}
+.pads.moba .acts button.k-clear{left:calc(39px*var(--u));top:calc(29px*var(--u))}
+.pads.moba .acts button.k-drop{left:calc(6px*var(--u));top:calc(100px*var(--u))}
 </style>
 </head>
 <body>
@@ -1357,7 +1371,8 @@ function customProfile(){
   return {id:'custom_academy',name:c.name,code:`${m.code} • ${c.name.trim().split(/\s+/).pop().toUpperCase()}`,flag:m.flag,catLabel:'Học Viện',category:'ms',isVN:c.country==='VN',
     style:'VĐV tự tạo của bạn',shirtColor:c.shirtColor,shortsColor:c.shortsColor,trimColor:c.trimColor,hairColor:'#090d16',stats:st,ai:{smashProb:.45,dropProb:.29,clearProb:.26,jumpRate:.78,aggro:.88}};
 }
-const profile = (id) => id === 'custom_academy' ? customProfile() : ROSTER.find(p => p.id === id) || ROSTER[0];
+const netProfiles = {};
+const profile = (id) => netProfiles[id] || (id === 'custom_academy' ? customProfile() : ROSTER.find(p => p.id === id) || ROSTER[0]);
 const gearById = (id) => GEAR_CATALOG.find(g => g.id === id) || GEAR_CATALOG[0];
 const club = () => CLUB_OFFERS.find(c => c.id === save.clubId) || CLUB_OFFERS[0];
 const sponsor = () => SPONSORS.find(s => s.id === save.sponsorId) || null;
@@ -2020,6 +2035,9 @@ function buildPads(){
   $('pads').innerHTML = two
     ? `<div class="pad">${move(0,['A','D'])}${act(0,['W','F','G','H'])}</div><div class="pad">${act(1,['▲','J','K','L'])}${move(1,['◀','▶'])}</div>`
     : `<div class="pad">${move(0,['A','D'])}</div><div class="pad">${act(0,['W','J','K','Space'])}</div>`;
+  const moba = MOBA && !two, P = M.net ? M.me : 0;
+  $('pads').classList.toggle('moba', moba);
+  if (moba) { $('pads').innerHTML = `<div class="pad mv">${btn(P,'l','k-move','Trái','')}${btn(P,'r','k-move','Phải','')}</div><div class="pad acts">${btn(P,'drop','k-drop','Nhỏ','')}${btn(P,'clear','k-clear','Phông','')}${btn(P,'jump','k-jump','Nhảy','')}${btn(P,'smash','k-smash','Đập','')}</div>`; }
   $('pads').querySelectorAll('button').forEach(b => {
     const p = M.net ? M.me : +b.dataset.p, a = b.dataset.a;
     const up = () => { b.classList.remove('press'); if (a === 'l' || a === 'r') setKey(p, a, 0); };
@@ -2162,8 +2180,11 @@ addEventListener('keydown', e => onKey(e, true));
 addEventListener('keyup', e => onKey(e, false));
 addEventListener('blur', () => { keys.forEach(k => k.l = k.r = 0); if (M && M.net === 'guest') { setKey(1,'l',0); setKey(1,'r',0); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && M && !M.net) setPause(true); if (!document.hidden && net && net.peer.disconnected && !net.peer.destroyed) net.peer.reconnect(); });
+const MOBA = TOUCH || /[?&]moba/.test(location.search);
+
 // ==================== ONLINE: chủ phòng chạy trận, khách gửi phím ====================
-const shareId = (id) => id === 'custom_academy' ? ROSTER[0].id : id;
+const myShare = () => save.userId === 'custom_academy' ? {id:'custom_academy', prof:customProfile()} : {id:save.userId};
+const cleanProf = (p) => ({...p, stats:Object.fromEntries(Object.entries(p.stats || {}).map(([k, v]) => [k, clamp(+v || 80, 60, 100)]))});
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let net = null, lastSnap = 0;
 const olSay = (t) => { $('olStatus').textContent = t; };
@@ -2177,20 +2198,24 @@ function netDropped(){
   else { net.conn = null; olSay('Người chơi đã thoát.'); }
 }
 function hostStart(){
-  const ids = [shareId(save.userId), net.guestId];
+  const h = myShare(), g = net.guest, profs = {};
+  if (h.prof) profs.net_h = {...h.prof, id:'net_h'};
+  if (g.prof) profs.net_g = {...cleanProf(g.prof), id:'net_g'};
+  Object.assign(netProfiles, profs);
+  const ids = [h.prof ? 'net_h' : h.id, g.prof ? 'net_g' : g.id];
   startMatch('two', {net:'host', me:0, ids});
-  netSend({t:'start', ids, target:M.target});
+  netSend({t:'start', ids, target:M.target, profs});
 }
 function hostRecv(d){
   if (!d) return;
-  if (d.t === 'hello') { net.guestId = shareId(String(d.id)); hostStart(); }
+  if (d.t === 'hello') { net.guest = {id:String(d.id), prof:d.prof && typeof d.prof === 'object' ? d.prof : null}; hostStart(); }
   else if (!M || M.net !== 'host') return;
   else if (d.t === 'k' && (d.a === 'l' || d.a === 'r')) keys[1][d.a] = d.v ? 1 : 0;
   else if (d.t === 'p' && ['jump','drop','clear','smash'].includes(d.a)) press(1, d.a);
 }
 function guestRecv(d){
   if (!d) return;
-  if (d.t === 'start') { startMatch('two', {net:'guest', me:1, ids:d.ids}); M.target = d.target; hud(); }
+  if (d.t === 'start') { Object.assign(netProfiles, d.profs || {}); startMatch('two', {net:'guest', me:1, ids:d.ids}); M.target = d.target; hud(); }
   else if (!M || M.net !== 'guest') return;
   else if (d.t === 's') applySnap(d);
   else if (d.t === 'over') { M.state = 'over'; M.score = d.sc; hud(); overlay(`${M.f[d.w].p.flag} ${M.f[d.w].p.name} thắng!`, `${d.sc[0]} - ${d.sc[1]}`, [['Menu', leaveOnline, true]]); }
@@ -2236,7 +2261,7 @@ $('olJoin').onclick = () => {
   peer.on('error', e => { clearTimeout(timer); olSay(e.type === 'peer-unavailable' ? 'Không tìm thấy phòng ' + code : 'Lỗi mạng: ' + e.type); });
   peer.on('open', () => {
     const c = peer.connect('vcl-' + code, {serialization:'json'});
-    c.on('open', () => { clearTimeout(timer); me.conn = c; c.send({t:'hello', id:shareId(save.userId)}); olSay('Đã vào phòng. Chờ chủ phòng bắt đầu...'); });
+    c.on('open', () => { clearTimeout(timer); me.conn = c; c.send({t:'hello', ...myShare()}); olSay('Đã vào phòng. Chờ chủ phòng bắt đầu...'); });
     c.on('data', guestRecv); c.on('close', netDropped);
   });
 };
