@@ -2161,7 +2161,7 @@ $('mute').textContent = save.sound ? '🔊' : '🔇';
 addEventListener('keydown', e => onKey(e, true));
 addEventListener('keyup', e => onKey(e, false));
 addEventListener('blur', () => { keys.forEach(k => k.l = k.r = 0); if (M && M.net === 'guest') { setKey(1,'l',0); setKey(1,'r',0); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden && M && !M.net) setPause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && M && !M.net) setPause(true); if (!document.hidden && net && net.peer.disconnected && !net.peer.destroyed) net.peer.reconnect(); });
 // ==================== ONLINE: chủ phòng chạy trận, khách gửi phím ====================
 const shareId = (id) => id === 'custom_academy' ? ROSTER[0].id : id;
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -2219,6 +2219,7 @@ $('olCreate').onclick = () => {
   $('olCode').textContent = ''; olSay('Đang tạo phòng...');
   const peer = new Peer('vcl-' + code), me = net = {peer, conn:null};
   peer.on('open', () => { $('olCode').textContent = code; olSay('Gửi mã này cho bạn bè. Đang chờ người vào...'); });
+  peer.on('disconnected', () => { if (net === me && !peer.destroyed) peer.reconnect(); });
   peer.on('error', e => olSay(e.type === 'unavailable-id' ? 'Mã bị trùng, bấm tạo lại.' : 'Lỗi mạng: ' + e.type));
   peer.on('connection', c => {
     if (net !== me || (me.conn && me.conn.open)) return c.close();
