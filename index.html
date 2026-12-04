@@ -125,12 +125,74 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @media (max-width:520px){.hud{gap:4px;padding:6px}.side{gap:5px}.who div:first-child{font-size:.68rem}.score{font-size:1.35rem;min-width:24px}#info{display:none}.mid{gap:4px}.mid button{padding:4px 6px}}
 @media (max-width:520px){.hud{gap:4px;padding:6px}.side{gap:5px}.flag{display:none}.who div:first-child{font-size:.7rem}.score{font-size:1.4rem;min-width:34px;padding:0 4px}#info{display:none}.mid{gap:4px}.mid button{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ==================== GIAO DIỆN MỚI: "ĐÊM CHUNG KẾT" ==================== */
+:root{--bg:#120f2b;--card:#1d1942;--card2:#2a2459;--line:#443b86;--txt:#fbfaff;--mut:#bdb6e4;--gold:#c9f73a;--green:#3ee6c1;--red:#ff5c8a;--blue:#45d4ff;--purple:#b18cff;--ink:#17122f}
+.screen{background:linear-gradient(115deg,transparent 0 62%,#ffffff08 62% 74%,transparent 74%),radial-gradient(900px 520px at 50% -15%,#5a3fd199,transparent 70%),var(--bg)}
+button{border-radius:10px;background:var(--card2);box-shadow:0 3px 0 #0005}
+button:hover:not(:disabled){border-color:#8b7ee0}
+button.gold{background:linear-gradient(180deg,#e2ff7a,#b4e81c);border-color:#e6ff8f;color:var(--ink);box-shadow:0 4px 0 #6f9300}
+button.on{background:#c9f73a1f}
+.top{background:#17123aee;border-bottom:2px solid var(--line)}
+.top h2{text-transform:uppercase;letter-spacing:.04em}
+.pill{background:#0e0b24;border-radius:8px}.pill.coin{border-color:#c9f73a66}
+.card{background:linear-gradient(165deg,#272159,#1a163c);border-radius:14px;box-shadow:0 8px 22px #0004}
+.card.sel{background:linear-gradient(165deg,#c9f73a24,#1a163c 55%)}.card.sel2{background:linear-gradient(165deg,#ff5c8a24,#1a163c 55%)}
+.card h3{letter-spacing:.01em}
+.avatar,.rounds div,.stat u,.seg,.form input,.form select,kbd{background:#0e0b24}
+.rounds div.now{background:#c9f73a22}.tag.me{color:var(--ink)}
+.seg button{box-shadow:none}.seg button.on{background:var(--gold);color:var(--ink)}
+/* sảnh chính */
+#home .wrap{max-width:1100px;gap:14px}
+.head h1{font-style:normal;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.4rem,4vw,2rem)}
+.lobby{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.hero{position:relative;overflow:hidden;justify-content:space-between;border:2px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#2b2173 0%,#1b1650 58%,#0f8a72 58.4%,#0a5e55 100%)}
+.hero::before{content:"";position:absolute;inset:58% 8% 0;border:3px solid #ffffff55;border-bottom:0;transform:perspective(240px) rotateX(38deg);transform-origin:bottom}
+.hero>*{position:relative}
+.versus{align-items:stretch}
+.ath{justify-content:flex-start;padding:14px 8px;border:2px solid #45d4ff88;border-radius:14px;background:linear-gradient(180deg,#45d4ff33,#0e0b24cc);box-shadow:none}
+.ath.op{border-color:#ff5c8a88;background:linear-gradient(180deg,#ff5c8a33,#0e0b24cc)}
+.ath i{border-radius:22px;transform:rotate(-4deg)}.ath.op i{transform:rotate(4deg)}
+.ath>span:first-child{font-weight:900;letter-spacing:.12em;color:var(--blue)}.ath.op>span:first-child{color:var(--red)}
+.vs{align-self:center;color:var(--ink);background:var(--gold);font-size:1.2rem;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;transform:rotate(45deg)}
+.vs::first-line{line-height:1}
+.play{font-size:1.45rem;font-weight:900;letter-spacing:.08em;max-width:none;border-radius:14px;padding:18px}
+.hero .guide{align-self:center;background:#0e0b24cc;font-size:.82rem;padding:8px 14px}
+.menu{grid-template-columns:1fr;gap:8px;align-content:stretch}
+.menu button{grid-template-columns:auto 1fr;padding:10px 14px;border-radius:12px;border-left:6px solid var(--c);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 20%,#1d1942),#1b1740 65%)}
+.menu i{grid-row:span 2;width:44px;height:44px}
+.menu b{text-transform:uppercase;letter-spacing:.04em;font-size:.92rem}
+@media (max-width:760px){.lobby{grid-template-columns:1fr}.menu{grid-template-columns:1fr 1fr}.menu button{grid-template-columns:1fr;gap:6px;padding:12px}.menu i{grid-row:auto}.vs{width:38px;height:38px;font-size:.9rem}.versus{gap:10px}}
+/* trong trận */
+#match{background:#0d0a22}
+.hud{background:linear-gradient(180deg,#241d55,#15113a);border-bottom:2px solid var(--line)}
+.flag{border-radius:12px;background:#0e0b24}
+.score{color:var(--ink);background:var(--blue);border:0;border-radius:8px;box-shadow:0 3px 0 #0006}.side.r .score{background:var(--red)}
+.bar{background:#0a0820;border-radius:3px;transform:skewX(-18deg)}.bar i{border-radius:0}
+.mid button{border-radius:10px;background:#0e0b24}
+#info{color:var(--gold);text-transform:uppercase}
+.pads{background:#15113a}
+.pad button{border:3px solid #ffffff55;box-shadow:inset 0 -6px 12px #0005,0 5px 0 #0007}
+.pad button.k-move{background:#2f2868;border-radius:18px}
+.pad button.k-jump{background:radial-gradient(circle at 35% 25%,#c2a4ff,#6d45d9 70%)}
+.pad button.k-drop{background:radial-gradient(circle at 35% 25%,#6ff2d3,#0c8f78 70%)}
+.pad button.k-clear{background:radial-gradient(circle at 35% 25%,#7fe2ff,#1479c4 70%)}
+.pad button.k-smash{background:radial-gradient(circle at 35% 25%,#ff9ab5,#e0275f 70%);border-color:var(--gold)}
+@media (orientation:landscape) and (max-height:520px){.pads{background:none}}
+.overlay{background:#0b0820d9}
+.box{background:linear-gradient(170deg,#2d2568,#17133a);border:2px solid var(--line);border-top:6px solid var(--gold);border-radius:16px}
+.box h2{text-transform:uppercase;letter-spacing:.03em}
+.tut{background:#2a2266}
+@media (orientation:landscape) and (max-height:520px){#home .scroll{padding:10px 14px 20px}#home .wrap{gap:8px}.head h1{font-size:1.15rem}.head .pill{padding:3px 10px;font-size:.72rem}
+ .hero{padding:10px;gap:8px}.ath{padding:6px;gap:1px}.ath i{width:48px;height:48px;font-size:1.6rem;border-radius:14px}.ath b{font-size:.85rem}.ath span{font-size:.66rem}.vs{width:34px;height:34px;font-size:.8rem}.play{font-size:1.1rem;padding:10px}.hero .guide{padding:5px 12px;font-size:.74rem}
+ .menu{grid-template-columns:1fr 1fr;gap:6px}.menu button{grid-template-columns:1fr;justify-items:start;align-content:center;gap:3px;padding:8px 10px}.menu i{grid-row:auto;width:32px;height:32px;font-size:1.1rem}.menu b{font-size:.76rem}.menu span{display:none}}
 </style>
 </head>
 <body>
 <section id="home" class="screen active"><div class="scroll"><div class="wrap">
  <div class="head"><h1>🏸 VUA <em>CẦU LÔNG</em></h1><div class="row"><span class="pill coin" id="hCoins"></span><span class="pill" id="hRep"></span><span class="pill" id="hRec"></span></div></div>
- <div class="hero"><div class="versus" id="hVs"></div><button class="gold play" data-go="quick">▶ ĐẤU NGAY</button><button data-go="tutorial" style="align-self:center">📘 Hướng dẫn cho người mới</button></div>
+ <div class="lobby">
+ <div class="hero"><div class="versus" id="hVs"></div><button class="gold play" data-go="quick">▶ ĐẤU NGAY</button><button data-go="tutorial" class="guide">📘 Hướng dẫn cho người mới</button></div>
  <div class="menu">
   <button data-go="tour" style="--c:#ffce3d"><i>🏆</i><b>World Tour</b><span id="hTour"></span></button>
   <button data-go="two" style="--c:#ff6477"><i>👥</i><b>2 Người Chơi</b><span>Chung một máy</span></button>
@@ -138,6 +200,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <button data-go="roster" style="--c:#4cb4ff"><i>🧑</i><b>Vận Động Viên</b><span>Chọn bạn và đối thủ</span></button>
   <button data-go="gear" style="--c:#a58bff"><i>🎒</i><b>Kho Đồ</b><span>Vợt, giày, áo, cước</span></button>
   <button data-go="career" style="--c:#ff9d4c"><i>🎓</i><b>Học Viện</b><span>Tự tạo VĐV, ký hợp đồng</span></button>
+ </div>
  </div>
  <div class="card"><h3>⚙️ Cài đặt trận đấu</h3><div class="settings">
   <div class="opt"><span>Độ khó</span><span class="seg" id="optDiff"></span></div>
@@ -1714,6 +1777,21 @@ function puff(x,y,n){ for (let i=0;i<n;i++) M.fx.push({x:x+rand(-14,14),y:y-2,vx
 // ==================== ĐỒ HỌA ====================
 const cv = $('cv'), cx = cv.getContext('2d');
 let bg = null, view = {s:1,ox:0,oy:0,w:0,h:0};
+// camera tự lùi ra khi cầu bay cao, giữ nguyên mặt sân tại chỗ
+const ZMIN = .48;
+let zoom = 1, zoomAt = 0;
+// vùng sân nhìn thấy khi lùi xa nhất (cũng là vùng cần vẽ nền)
+function farView(){ const {s,ox,oy,w,h} = view; return {x:NET - (ox/s + NET)/ZMIN, y:FLOOR - (FLOOR + oy/s)/ZMIN, w:w/s/ZMIN, h:h/s/ZMIN}; }
+function updateZoom(now){
+  const dt = Math.min(.05, Math.max(0, now - zoomAt)/1000); zoomAt = now;
+  const room = FLOOR + view.oy/view.s, fits = (y) => clamp(room/(FLOOR - y + 34), ZMIN, 1);
+  const sh = M.shuttle; let top = sh.y;
+  if (sh.live) { const q = {...sh}; for (let i=0; i<240 && q.vy<0; i++) { stepShuttle(q, 1/60); top = Math.min(top, q.y); } } // đỉnh đường bay
+  const want = fits(Math.min(top, FLOOR));
+  zoom += (want - zoom) * Math.min(1, dt*(want < zoom ? 7 : 2.5));
+  zoom = Math.min(zoom, fits(Math.min(sh.y, FLOOR))); // cầu không bao giờ ra khỏi khung
+  return zoom;
+}
 function fit(){
   const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio||1, 2);
   const w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
@@ -1725,13 +1803,14 @@ function fit(){
 }
 function poly(c, pts, fill){ c.beginPath(); pts.forEach((p,i)=> i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1])); c.closePath(); c.fillStyle = fill; c.fill(); }
 function paintArena(){
-  bg = document.createElement('canvas'); bg.width = view.w; bg.height = view.h;
-  const c = bg.getContext('2d'), {s,ox,oy} = view;
-  c.setTransform(s,0,0,s,ox,oy);
-  // vùng nhìn thấy theo toạ độ sân, vẽ tràn kín màn hình
-  const x0 = -ox/s, x1 = x0 + view.w/s, y0 = -oy/s, y1 = y0 + view.h/s;
+  const far = farView(), res = Math.min(view.s, Math.sqrt(8e6/(far.w*far.h))); // giới hạn bộ nhớ ảnh nền
+  bg = document.createElement('canvas'); bg.width = Math.ceil(far.w*res); bg.height = Math.ceil(far.h*res);
+  const c = bg.getContext('2d');
+  c.setTransform(res,0,0,res,-far.x*res,-far.y*res);
+  // vẽ tràn kín cả vùng camera có thể lùi tới
+  const x0 = far.x, x1 = far.x + far.w, y0 = far.y, y1 = far.y + far.h;
   let g = c.createLinearGradient(0,y0,0,FLOOR);
-  g.addColorStop(0,'#040a16'); g.addColorStop(1,'#12284a'); c.fillStyle = g; c.fillRect(x0,y0,x1-x0,y1-y0);
+  g.addColorStop(0,'#0b0724'); g.addColorStop(1,'#2a2068'); c.fillStyle = g; c.fillRect(x0,y0,x1-x0,y1-y0);
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   const shirts = ['#8d3f52','#2f5f8f','#87723a','#2d6e62','#5b4a8a','#8a8f9c','#7a4530'];
   for (let row=0; row<7; row++) { // khán đài nhiều tầng
@@ -1752,14 +1831,14 @@ function paintArena(){
     poly(c, [[lx-14,y0],[lx+14,y0],[lx+110,FLOOR],[lx-110,FLOOR]], g);
     c.fillStyle = '#eaf4ff'; c.shadowColor = '#bfe0ff'; c.shadowBlur = 24; c.fillRect(lx-20, Math.max(y0,22), 40, 7); c.shadowBlur = 0;
   }
-  const ads = [['VUA CẦU LÔNG','#182f55'],['WORLD TOUR','#143b45'],['VIỆT NAM','#182f55'],['🏸','#143b45']];
+  const ads = [['VUA CẦU LÔNG','#33247a'],['WORLD TOUR','#0f5a62'],['VIỆT NAM','#33247a'],['🏸','#0f5a62']];
   c.font = '800 15px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   for (let i=-6;i<12;i++) { const a = ads[((i%4)+4)%4], x = i*240; c.fillStyle = a[1]; c.fillRect(x+2, 346, 236, 38); c.fillStyle = '#a9c3e8'; c.fillText(a[0], x+120, 366); }
   c.fillStyle = 'rgba(8,18,36,.46)'; c.fillRect(x0, 150, x1-x0, 234);
   c.fillStyle = '#0a1629'; c.fillRect(x0, 384, x1-x0, 20);
   g = c.createLinearGradient(0,404,0,y1); g.addColorStop(0,'#6e4a2c'); g.addColorStop(1,'#3f2918'); c.fillStyle = g; c.fillRect(x0,404,x1-x0,y1-404);
   c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 1;
-  for (let x=-900;x<1900;x+=62) { c.beginPath(); c.moveTo(NET+(x-NET)*.82,404); c.lineTo(NET+(x-NET)*1.5,y1); c.stroke(); }
+  for (let x=-3000;x<4000;x+=62) { c.beginPath(); c.moveTo(NET+(x-NET)*.82,404); c.lineTo(NET+(x-NET)*1.5,y1); c.stroke(); }
   // thảm sân phối cảnh; vạch biên dọc nằm đúng tại LEFT / RIGHT trên đường chạy FLOOR
   const px = (x,y) => NET + (x-NET)*(1 + (y-FLOOR)*.0016);
   const quad = (a,b,t,u,f) => poly(c, [[px(a,t),t],[px(b,t),t],[px(b,u),u],[px(a,u),u]], f);
@@ -1856,7 +1935,7 @@ function drawShuttle(){
   const s = M.shuttle, k = s.kind;
   const col = k === 'super' ? '190,140,255' : k === 'jumpsmash' ? '255,80,100' : k === 'smash' ? '255,190,50' : '220,240,255';
   if (s.live) for (let i=1;i<M.trail.length;i++) line([[M.trail[i-1].x,M.trail[i-1].y],[M.trail[i].x,M.trail[i].y]], i*(k === 'super' ? .8 : .38), `rgba(${col},${i/M.trail.length*.55})`);
-  cx.save(); cx.translate(s.x, Math.max(s.y, 4 - view.oy/view.s)); cx.rotate(Math.atan2(s.vy, s.vx)); cx.scale(1.15,1.15);
+  cx.save(); cx.translate(s.x, s.y); cx.rotate(Math.atan2(s.vy, s.vx)); cx.scale(1.15,1.15);
   poly(cx, [[0,-3],[-18,-9],[-18,9],[0,3]], '#f7fbff');
   line([[-2,0],[-18,0]],.8,'#9fb2c9'); line([[-2,-2],[-18,-5]],.8,'#9fb2c9'); line([[-2,2],[-18,5]],.8,'#9fb2c9'); line([[-10,-6],[-10,6]],1.2,'#9fb2c9');
   cx.fillStyle = '#f3d7a2'; cx.beginPath(); cx.arc(1,0,4.6,-1.9,1.9); cx.fill();
@@ -1871,9 +1950,10 @@ function text(t, x, y, size, col){
 }
 function render(now){
   fit(); if (!bg) return;
-  cx.setTransform(1,0,0,1,0,0); cx.drawImage(bg,0,0);
-  const sh = M.shake, {s,ox,oy} = view;
-  cx.setTransform(s,0,0,s,ox + rand(-sh,sh)*s*.6, oy + rand(-sh,sh)*s*.6);
+  const sh = M.shake, {s,ox,oy} = view, z = updateZoom(now), far = farView();
+  const zs = s*z, zx = ox + NET*s*(1-z), zy = oy + FLOOR*s*(1-z);
+  cx.setTransform(zs,0,0,zs,zx,zy); cx.drawImage(bg, far.x, far.y, far.w, far.h);
+  cx.setTransform(zs,0,0,zs,zx + rand(-sh,sh)*s*.6, zy + rand(-sh,sh)*s*.6);
   if (save.mark && M.state === 'rally') {
     const p = predict(), out = p.land < LEFT-3 || p.land > RIGHT+3;
     cx.strokeStyle = out ? '#ff5468' : '#fff27a'; cx.lineWidth = 2.5; cx.beginPath(); cx.ellipse(clamp(p.land,10,W-10), FLOOR+3, 17, 5, 0, 0, 7); cx.stroke();
@@ -1892,6 +1972,7 @@ function render(now){
   }
   for (const p of M.fx) { cx.globalAlpha = clamp(p.t*4,0,1); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill(); }
   cx.globalAlpha = 1;
+  cx.setTransform(s,0,0,s,ox,oy); // chữ thông báo không bị thu nhỏ theo camera
   const ty = Math.max(70, 40 - oy/s);
   if (M.msgT > 0) text(M.msg, NET, ty, 28, '#ffd34d');
   else if (M.state === 'serve' && M.f[M.server].human) text(M.mode === 'two' ? `${M.server ? 'BÊN PHẢI' : 'BÊN TRÁI'} GIAO CẦU` : 'BẠN GIAO CẦU: BẤM NHỎ / PHÔNG / ĐẬP', NET, ty, 21, '#fff');
