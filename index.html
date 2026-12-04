@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Vua Cầu Lông Remake</title>
+<title>Vua Cầu Lông</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,700;0,800;0,900;1,900&display=swap">
 <style>
 :root{--bg:#0a1424;--card:#13223b;--card2:#1a2d4c;--line:#2a416a;--txt:#f4f8ff;--mut:#a9bcd8;--gold:#ffce3d;--green:#2fd596;--red:#ff6477;--blue:#4cb4ff;--purple:#a58bff}
@@ -1254,7 +1254,7 @@ function defaultSave(){
   return {points:0,prizeMoney:0,coins:3500,rep:15,wins:0,losses:0,clubId:'club_vn_youth',sponsorId:null,wonIds:[],
     unlockedGear:['racket_basic','shoe_basic','jersey_default','grip_basic'],
     equippedGear:{racket:'racket_basic',shoe:'shoe_basic',jersey:'jersey_default',grip:'grip_basic'},
-    customPlayer:defaultCustom(),news:[{headline:'Vua Cầu Lông bản remake ra mắt',body:'Cầu ra ngoài, canh nhịp, tuyệt kỹ, 2 người chơi và luyện tập.'}],
+    customPlayer:defaultCustom(),news:[{headline:'Chào mừng đến Vua Cầu Lông',body:'Cầu ra ngoài, canh nhịp, tuyệt kỹ, 2 người chơi và luyện tập.'}],
     userId:'jpn_momota',aiId:'chn_lindan',diff:1,pts:11,mark:true,sound:true,run:null,best:0};
 }
 function load(){
@@ -1266,6 +1266,7 @@ function load(){
     s.customPlayer = {...d.customPlayer, ...p.customPlayer};
     s.customPlayer.bonusStats = {...d.customPlayer.bonusStats, ...(p.customPlayer||{}).bonusStats};
     for (const k of ['unlockedGear','wonIds','news']) if (!Array.isArray(s[k])) s[k] = d[k];
+    for (const n of s.news) if (n.headline === 'Vua Cầu Lông bản remake ra mắt') n.headline = d.news[0].headline;
     return s;
   } catch (e) { return d; }
 }
