@@ -2055,7 +2055,7 @@ function makeFighter(i, id, human, isPartner=false){
   st.jump = st.jump || 88;
   if (i === 0 && M.mode !== 'two' && !isPartner) { const b = bonuses(); for (const k of STATS) st[k] = Math.min(112, st[k]+b[k]); }
   return {i, dir:i?-1:1, p, st, human, isPartner, x:i?(isPartner?610:700):(isPartner?350:260), y:FLOOR, vx:0, vy:0, energy:100, power:0,
-    want:null, wantT:0, cool:0, swing:0, swingKind:'clear', under:false, run:0, dive:0, diveDir:1, after:[],
+    want:null, wantT:0, cool:0, whiff:0, swing:0, swingDur:.38, swingKind:'clear', under:false, run:0, dive:0, diveDir:1, after:[],
     ai:{t:0, tx:i?(isPartner?610:700):(isPartner?350:260), jump:false, shot:'clear', leave:false, seen:-1}};
 }
 function startMatch(mode, opts={}){
@@ -2083,7 +2083,7 @@ function startMatch(mode, opts={}){
   }
   if (run && run.vitals) M.f.forEach((f,i) => Object.assign(f, run.vitals[i]));
   keys.forEach(k => k.l = k.r = 0);
-  needFit = true; show('match'); buildPads(); closeOverlay(); tutPanel();
+  bg = null; needFit = true; show('match'); buildPads(); closeOverlay(); tutPanel();
   const doIntro = mode !== 'tutorial' && mode !== 'practice' && !(run && run.score) && opts.net !== 'guest';
   if (doIntro) setupIntro(); else setupServe();
   hud(); meters();
@@ -2099,7 +2099,7 @@ function setupIntro(){
   M.state = 'intro'; M.timer = 5.2; M.shot = 0; M.trail.length = 0; M.rings.length = 0;
   M.netShake = 0; M.slow = 0; M.ump = null; M.banner = null; M.shuttle.live = false;
   M.camX = NET; M.camY = FLOOR; zoom = 1;
-  for (const f of M.f) { f.y = FLOOR; f.vx = f.vy = 0; f.introD = 0; f.want = null; f.swing = 0; f.cool = 0; f.run = 0; }
+  for (const f of M.f) { f.y = FLOOR; f.vx = f.vy = 0; f.introD = 0; f.want = null; f.swing = 0; f.swingDur = .38; f.cool = 0; f.whiff = 0; f.run = 0; }
   holdShuttle();
   SFX.cheer(2);
 }
@@ -2128,21 +2128,28 @@ function press(i, act){
   if (!M || M.paused || M.state === 'over') return;
   if (M.state === 'intro') { skipIntro(); return; }
   if (M.net === 'guest') {
+    const gf = M.f[1];
+    if (!gf) return;
+    if (act === 'jump') {
+      if (gf.y < FLOOR || (M.state === 'serve' && M.server === 1)) return;
+      gf.vy = -(470 + gf.st.jump*1.5) * (.82 + .18*gf.energy/100); gf.y -= 1; SFX.jump();
+    } else {
+      if (M.state === 'serve' && M.server !== 1) return;
+      if (gf.cool > 0 || gf.swing > 0) return;
+      const sd = act === 'smash' ? .44 : act === 'drop' ? .34 : .38;
+      gf.swing = gf.swingDur = sd; gf.cool = sd + .06; gf.swingKind = act;
+      if (M.state === 'rally') SFX.swish();
+    }
     const pid = ++guestPid;
     netSend({t:'p', a:act, id:pid});
     setTimeout(() => netSend({t:'p', a:act, id:pid}), 28);
-    const gf = M.f[1];
-    if (gf) {
-      if (act === 'jump' && gf.y >= FLOOR) { gf.vy = -(470 + gf.st.jump*1.5) * (.82 + .18*gf.energy/100); gf.y -= 1; SFX.jump(); }
-      else if (act !== 'jump' && gf.cool <= 0) { gf.swing = .22; gf.swingKind = act; SFX.swish(); }
-    }
     return;
   }
   const f = M.f[i];
   if (!f || !f.human) return;
   if (act === 'jump') jump(f);
   else if (M.state === 'serve' && M.server === i) { if (M.timer <= .4) serve(f, act); }
-  else if (M.state === 'rally' && f.cool <= 0) { f.want = act; f.wantT = .2; }
+  else if (M.state === 'rally' && !f.want && f.cool <= 0 && f.swing <= 0) { f.want = act; f.wantT = .18; }
 }
 function jump(f){
   if (f.y < FLOOR || M.state === 'over' || (M.state === 'serve' && M.server === f.i)) return;
@@ -2156,7 +2163,7 @@ function serve(f, kind, aim){
   const elev = kind === 'drop' ? 26 : kind === 'clear' ? 64 : 34;
   const v = lob(s.x, s.y, NET + d*depth, d, elev);
   Object.assign(s, v, {hitter:f.i, kind:flick ? 'clear' : kind, live:true});
-  f.swing = .26; f.swingKind = kind; f.under = true; f.cool = .3;
+  f.swing = f.swingDur = .38; f.swingKind = kind; f.under = true; f.cool = .44;
   M.state = 'rally'; M.shot = 1; M.rally++; M.pred = null;
   if (flick && f.human) say('FLICK SERVE!', .7);
   if (M.tut && f.i === 0) M.tut.ok = M.tut.hit = true;
@@ -2226,7 +2233,8 @@ function hit(f, kind, q){
   if (!perfect && q > .88 && Math.random() < .3*(1.25 - f.st.defense/140)) { v.vy += 120; label = label || 'TRỄ NHỊP'; }
   f.energy = Math.max(0, f.energy);
   Object.assign(s, v, {hitter:f.i, kind:out});
-  f.swing = .26; f.swingKind = out; f.under = s.y > f.y - 85; f.cool = .24; f.want = null;
+  const sd = /smash|super|netkill/.test(out) ? .44 : out === 'drop' ? .34 : .38;
+  f.swing = f.swingDur = sd; f.swingKind = out; f.under = s.y > f.y - 85; f.cool = sd + .06; f.want = null; f.whiff = 0;
   if (out !== 'super') f.power = Math.min(100, f.power + (perfect ? 16 : 7));
   M.shot++; M.maxRally = Math.max(M.maxRally, M.shot); M.pred = null;
   if (/smash|super|netkill/.test(out)) {
@@ -2533,6 +2541,7 @@ function updateFighter(f, dt){
   const serving = M.state === 'serve' && M.server === f.i;
   let move = f.isPartner ? thinkPartner(f, dt) : f.human ? keys[f.i].r - keys[f.i].l : think(f, dt);
   if (serving || M.state === 'over') move = 0;
+  else if (f.swing > (f.swingDur || .38) * .45 && f.y >= FLOOR) move *= .35;
   const top = (250 + f.st.speed*1.6) * (.72 + .28*f.energy/100) * (f.human ? 1 : DIFF[M.diff].speed);
   f.vx += (move*top - f.vx) * Math.min(1, 16*dt);
   f.x = clamp(f.x + f.vx*dt, f.i ? NET+34 : 36, f.i ? W-36 : NET-34);
@@ -2552,8 +2561,20 @@ function updateFighter(f, dt){
       if (qd !== null) {
         f.dive = .34; f.diveDir = Math.sign(M.shuttle.x - f.x) || f.dir; f.vx = f.diveDir * 440;
         f.energy = Math.max(0, f.energy - 16); if (M.mstats && M.mstats[f.i]) M.mstats[f.i].dives++; hit(f, f.want, qd); f.cool = .45; say('CỨU CẦU!', .8); puff(f.x, FLOOR, 10);
-      } else if (f.wantT <= 0) { f.swing = .2; f.swingKind = f.want; f.under = false; f.cool = .26; f.want = null; SFX.swish(); }
-    } else if (f.wantT <= 0) { f.swing = .2; f.swingKind = f.want; f.under = false; f.cool = .26; f.want = null; SFX.swish(); }
+      } else if (f.wantT <= 0) {
+        const sd = f.want === 'smash' ? .46 : .40;
+        f.swing = f.swingDur = sd; f.swingKind = f.want; f.under = false; f.want = null;
+        f.cool = sd + .08;
+        f.energy = Math.max(0, f.energy - 5);
+        SFX.swish();
+      }
+    } else if (f.wantT <= 0) {
+      const sd = f.want === 'smash' ? .46 : .40;
+      f.swing = f.swingDur = sd; f.swingKind = f.want; f.under = false; f.want = null;
+      f.cool = sd + .08;
+      f.energy = Math.max(0, f.energy - 5);
+      SFX.swish();
+    }
   }
 }
 function updateShuttle(dt){
@@ -2670,24 +2691,46 @@ function fit(){
 }
 addEventListener('resize', () => { needFit = true; });
 function poly(c, pts, fill){ c.beginPath(); pts.forEach((p,i)=> i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1])); c.closePath(); c.fillStyle = fill; c.fill(); }
+function getArenaTheme(){
+  const tid = M && M.tour ? M.tour.id : '';
+  const tname = M && M.tour ? M.tour.name.toUpperCase() : 'VUA CẦU LÔNG';
+  const tcity = M && M.tour ? M.tour.city.toUpperCase() : (M && M.net ? 'ONLINE ARENA' : 'WORLD TOUR');
+  const tgrade = M && M.tour ? M.tour.grade.toUpperCase() : 'PRO CIRCUIT';
+  const themes = [
+    { key:/wtf/, bg0:'#050508', bg1:'#18120b', bg2:'#2a1e10', glow:'rgba(250,204,21,0.22)', beam:'rgba(253,224,71,0.16)', matO:['#18181b','#27272a'], matI:['#991b1b','#b91c1c'], line:'#fef9c3', wood:['#b57c44','#8c5828','#523012'], led:[['#92400e','#fbbf24'],['#18181b','#f59e0b'],['#7f1d1d','#fde047'],['#1e293b','#fbbf24']] },
+    { key:/^g1_/, bg0:'#090414', bg1:'#1e0b36', bg2:'#31104d', glow:'rgba(232,121,249,0.20)', beam:'rgba(244,114,182,0.16)', matO:['#3b0764','#581c87'], matI:['#be123c','#e11d48'], line:'#fff1f2', wood:['#c48648','#9e622b','#5e3614'], led:[['#701a75','#f472b6'],['#881337','#fb7185'],['#1e1b4b','#38bdf8'],['#78350f','#fbbf24']] },
+    { key:/_ina/, bg0:'#040914', bg1:'#0c1c3d', bg2:'#172554', glow:'rgba(56,189,248,0.20)', beam:'rgba(125,211,252,0.16)', matO:['#0f172a','#1e3a8a'], matI:['#0284c7','#0369a1'], line:'#f0f9ff', wood:['#bd7d40','#945b27','#593312'], led:[['#991b1b','#f87171'],['#075985','#38bdf8'],['#1e3a8a','#60a5fa'],['#7f1d1d','#ffffff']] },
+    { key:/_chn/, bg0:'#120408', bg1:'#2b0912', bg2:'#450a1a', glow:'rgba(248,113,113,0.18)', beam:'rgba(253,186,116,0.15)', matO:['#7f1d1d','#991b1b'], matI:['#0369a1','#0284c7'], line:'#f8fafc', wood:['#c28346','#9c6028','#5c3413'], led:[['#991b1b','#fde047'],['#b91c1c','#fbbf24'],['#075985','#38bdf8'],['#7c2d12','#facc15']] },
+    { key:/_jpn|_kor|_tpe|_hkg/, bg0:'#050714', bg1:'#131638', bg2:'#1e1b4b', glow:'rgba(45,212,191,0.18)', beam:'rgba(167,139,250,0.16)', matO:['#1e1b4b','#312e81'], matI:['#0f766e','#14b8a6'], line:'#f0fdfa', wood:['#b87c42','#8f5927','#543112'], led:[['#312e81','#818cf8'],['#0f766e','#2dd4bf'],['#831843','#f472b6'],['#1e293b','#38bdf8']] },
+    { key:/_den|_fra|_ger|_sui|_fin|_eng/, bg0:'#040812', bg1:'#0f172a', bg2:'#1e293b', glow:'rgba(96,165,250,0.18)', beam:'rgba(203,213,225,0.15)', matO:['#1e293b','#334155'], matI:['#1d4ed8','#2563eb'], line:'#f8fafc', wood:['#cfa06b','#a67542','#63411e'], led:[['#1e3a8a','#60a5fa'],['#881337','#fb7185'],['#0f172a','#38bdf8'],['#065f46','#34d399']] },
+    { key:/_vie/, bg0:'#120406', bg1:'#2a080d', bg2:'#450a14', glow:'rgba(250,204,21,0.18)', beam:'rgba(253,224,71,0.16)', matO:['#7f1d1d','#991b1b'], matI:['#047857','#10b981'], line:'#fefce8', wood:['#ba793d','#965c27','#593312'], led:[['#991b1b','#fde047'],['#b91c1c','#facc15'],['#065f46','#34d399'],['#7f1d1d','#fde047']] },
+    { key:/.*/, bg0:'#04060f', bg1:'#0a1024', bg2:'#16254a', glow:'rgba(52,211,153,0.17)', beam:'rgba(225,240,255,0.16)', matO:['#074f3b','#0a7053'], matI:['#108c5c','#16a86f'], line:'#effaf5', wood:['#b8763b','#995e2b','#5e3514'], led:[['#8f153e','#d62862'],['#0c4a82','#2684d9'],['#8a161d','#d9a426'],['#122252','#29b899']] }
+  ];
+  let th = tid ? themes.find(x => x.key.test(tid)) : null;
+  if (!th) {
+    const idx = M && M.tour ? (TOURNAMENTS.findIndex(x => x.id === tid) % themes.length) : ((Date.now() / 60000 | 0) % themes.length);
+    th = themes[Math.abs(idx) % themes.length];
+  }
+  return { ...th, tname, tcity, tgrade };
+}
 function paintArena(){
   const far = farView(), res = Math.min(view.s, Math.sqrt(6e6/(far.w*far.h)));
   bg = document.createElement('canvas'); bg.width = Math.ceil(far.w*res); bg.height = Math.ceil(far.h*res);
   const c = bg.getContext('2d');
   c.setTransform(res,0,0,res,-far.x*res,-far.y*res);
   const x0 = far.x, x1 = far.x + far.w, y0 = far.y, y1 = far.y + far.h;
+  const th = getArenaTheme();
 
-  // 1. Không gian nhà thi đấu tối chuẩn truyền hình BWF
+  // 1. Không gian nhà thi đấu theo chủ đề từng giải
   let g = c.createLinearGradient(0, y0, 0, FLOOR);
-  g.addColorStop(0, '#04060f');
-  g.addColorStop(0.42, '#0a1024');
-  g.addColorStop(0.82, '#121d3d');
-  g.addColorStop(1, '#1a2952');
+  g.addColorStop(0, th.bg0);
+  g.addColorStop(0.45, th.bg1);
+  g.addColorStop(1, th.bg2);
   c.fillStyle = g; c.fillRect(x0, y0, x1-x0, y1-y0);
 
   // Giàn khung thép mái nhà thi đấu
   const trussY = Math.max(y0 + 16, 32);
-  c.strokeStyle = 'rgba(150,175,220,0.10)'; c.lineWidth = 2;
+  c.strokeStyle = 'rgba(180,205,240,0.12)'; c.lineWidth = 2;
   c.beginPath();
   c.moveTo(x0, trussY); c.lineTo(x1, trussY);
   c.moveTo(x0, trussY + 20); c.lineTo(x1, trussY + 20);
@@ -2699,23 +2742,31 @@ function paintArena(){
 
   // Quầng sáng trung tâm sân đấu
   g = c.createRadialGradient(NET, 270, 30, NET, 290, 580);
-  g.addColorStop(0, 'rgba(110, 165, 235, 0.16)');
+  g.addColorStop(0, th.glow);
   g.addColorStop(1, 'rgba(8, 12, 28, 0)');
   c.fillStyle = g; c.fillRect(x0, y0, x1-x0, FLOOR-y0);
 
-  // 2. Khán đài 2 tầng thực tế (tông trầm để nổi bật sân & VĐV)
-  let seed = 17; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  // Bảng tên giải đấu treo trên trần sân
+  c.save();
+  c.fillStyle = 'rgba(10,16,38,0.72)'; c.strokeStyle = th.led[0][1]; c.lineWidth = 1.6;
+  c.beginPath(); c.roundRect(NET - 170, 68, 340, 34, 10); c.fill(); c.stroke();
+  c.font = '900 13px "Be Vietnam Pro",system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#f8fafc'; c.fillText(`${th.tname} • ${th.tcity}`, NET, 85);
+  c.restore();
+
+  // 2. Khán đài 2 tầng thực tế
+  let seed = 17 + th.tname.length; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   const shirts = ['#4a2330','#1f3654','#4f4428','#1e473f','#342b52','#485063','#543025','#264c5e'];
   const skins = ['#d6a684','#b87f5e','#e0b899','#8c5e44'];
   for (let row = 0; row < 9; row++) {
     const isLower = row >= 5;
     const y = 144 + row * 21 + (isLower ? 14 : 0);
     const sc = 0.56 + row * 0.045;
-    c.fillStyle = row % 2 ? '#080e24' : '#0b1330';
+    c.fillStyle = row % 2 ? th.bg0 : th.bg1;
     c.fillRect(x0, y + 5, x1-x0, 23);
     if (row === 5) {
-      c.fillStyle = '#141e42'; c.fillRect(x0, y - 10, x1-x0, 8);
-      c.fillStyle = 'rgba(130,190,255,0.28)'; c.fillRect(x0, y - 10, x1-x0, 1.5);
+      c.fillStyle = th.bg2; c.fillRect(x0, y - 10, x1-x0, 8);
+      c.fillStyle = th.led[1][1]; c.globalAlpha = 0.45; c.fillRect(x0, y - 10, x1-x0, 1.5); c.globalAlpha = 1;
     }
     for (let x = x0 + rnd()*12; x < x1; x += (12 + rnd()*7)*sc) {
       if (rnd() < 0.08) continue;
@@ -2732,13 +2783,13 @@ function paintArena(){
   // Sương mờ chiều sâu khán đài
   g = c.createLinearGradient(0, 135, 0, 344);
   g.addColorStop(0, 'rgba(6,9,22,0.58)');
-  g.addColorStop(1, 'rgba(10,16,38,0.25)');
+  g.addColorStop(1, 'rgba(10,16,38,0.22)');
   c.fillStyle = g; c.fillRect(x0, 135, x1-x0, 209);
 
-  // 3. Hệ thống đèn pha sân vận động & chùm sáng thật
+  // 3. Hệ thống đèn pha sân vận động & chùm sáng theo tông giải
   for (const lx of [90, 330, 630, 870]) {
     g = c.createLinearGradient(0, trussY, 0, FLOOR + 20);
-    g.addColorStop(0, 'rgba(225, 240, 255, 0.16)');
+    g.addColorStop(0, th.beam);
     g.addColorStop(0.6, 'rgba(200, 225, 255, 0.04)');
     g.addColorStop(1, 'rgba(200, 225, 255, 0)');
     poly(c, [[lx-16, trussY+15], [lx+16, trussY+15], [lx+135, FLOOR+20], [lx-135, FLOOR+20]], g);
@@ -2747,13 +2798,13 @@ function paintArena(){
     c.fillRect(lx-20, trussY+12, 40, 4.5); c.shadowBlur = 0;
   }
 
-  // 4. Bảng LED điện tử quanh sân & ghế trọng tài phía xa
+  // 4. Bảng LED điện tử quanh sân hiển thị tên giải & địa điểm
   c.fillStyle = '#050814'; c.fillRect(x0, 344, x1-x0, 44);
   const ads = [
-    ['VUA CẦU LÔNG', '#8f153e', '#d62862'],
-    ['BWF WORLD TOUR', '#0c4a82', '#2684d9'],
-    ['VIỆT NAM', '#8a161d', '#d9a426'],
-    ['SUPER 1000', '#122252', '#29b899']
+    [th.tname, th.led[0][0], th.led[0][1]],
+    [th.tgrade, th.led[1][0], th.led[1][1]],
+    [th.tcity, th.led[2][0], th.led[2][1]],
+    ['VUA CẦU LÔNG', th.led[3][0], th.led[3][1]]
   ];
   c.textAlign = 'center'; c.textBaseline = 'middle';
   for (let i = -6; i < 12; i++) {
@@ -2761,14 +2812,11 @@ function paintArena(){
     const lg = c.createLinearGradient(0, 347, 0, 383);
     lg.addColorStop(0, a[1]); lg.addColorStop(1, '#080c1c');
     c.fillStyle = lg; c.fillRect(x + 2, 347, 236, 36);
-    c.fillStyle = a[2]; c.fillRect(x + 2, 347, 236, 2);
-    c.font = '800 13px "Be Vietnam Pro",system-ui,sans-serif';
-    c.fillStyle = '#e8eefc'; c.fillText(a[0], x + 120, 366);
+    c.fillStyle = a[2]; c.fillRect(x + 2, 347, 236, 2.5);
+    c.font = '800 12px "Be Vietnam Pro",system-ui,sans-serif';
+    c.fillStyle = '#f1f5f9'; c.fillText(String(a[0]).slice(0, 22), x + 120, 366);
   }
   c.fillStyle = '#090f24'; c.fillRect(x0, 386, x1-x0, 18);
-
-
-  // Ghế trọng tài được vẽ động cùng trọng tài trong drawUmpire()
 
   // Bóng đổ từ viền LED xuống sàn gỗ
   g = c.createLinearGradient(0, 404, 0, 424);
@@ -2777,7 +2825,7 @@ function paintArena(){
 
   // 5. Sàn gỗ thi đấu tự nhiên có vân & độ bóng
   g = c.createLinearGradient(0, 404, 0, y1);
-  g.addColorStop(0, '#b8763b'); g.addColorStop(0.5, '#995e2b'); g.addColorStop(1, '#5e3514');
+  g.addColorStop(0, th.wood[0]); g.addColorStop(0.5, th.wood[1]); g.addColorStop(1, th.wood[2]);
   c.fillStyle = g; c.fillRect(x0, 404, x1-x0, y1-404);
   for (let x = -3000; x < 4000; x += 54) {
     c.fillStyle = ((Math.round(x/54)) & 1) ? 'rgba(255,220,175,0.04)' : 'rgba(30,10,0,0.06)';
@@ -2791,36 +2839,35 @@ function paintArena(){
   g.addColorStop(1, 'rgba(255, 220, 175, 0)');
   c.fillStyle = g; c.fillRect(x0, 404, x1-x0, y1-404);
 
-  // 6. Thảm sân BWF chuẩn quốc tế (xanh ngọc trầm + xanh lá thảm PVC)
+  // 6. Thảm sân theo chủ đề từng giải đấu
   const px = (x,y) => NET + (x-NET)*(1 + (y-FLOOR)*.0016);
   const quad = (a,b,t,u,f) => poly(c, [[px(a,t),t],[px(b,t),t],[px(b,u),u],[px(a,u),u]], f);
   quad(LEFT-38, RIGHT+38, 417, 532, 'rgba(0,0,0,0.36)');
   const matOut = c.createLinearGradient(0, 416, 0, 528);
-  matOut.addColorStop(0, '#074f3b'); matOut.addColorStop(1, '#0a7053');
+  matOut.addColorStop(0, th.matO[0]); matOut.addColorStop(1, th.matO[1]);
   quad(LEFT-34, RIGHT+34, 416, 528, matOut);
   const matIn = c.createLinearGradient(0, 424, 0, 516);
-  matIn.addColorStop(0, '#108c5c'); matIn.addColorStop(0.5, '#16a86f'); matIn.addColorStop(1, '#0e7d52');
+  matIn.addColorStop(0, th.matI[0]); matIn.addColorStop(0.5, th.matI[1]); matIn.addColorStop(1, th.matI[0]);
   quad(LEFT, RIGHT, 424, 516, matIn);
 
   // Ánh sáng đèn chiếu lên mặt thảm
   g = c.createRadialGradient(NET, 468, 25, NET, 468, 380);
-  g.addColorStop(0, 'rgba(210,255,235,0.12)'); g.addColorStop(1, 'rgba(210,255,235,0)');
+  g.addColorStop(0, 'rgba(255,255,255,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   quad(LEFT, RIGHT, 424, 516, g);
 
-  // Vạch kẻ sân trắng mờ nhẹ chuẩn thi đấu
-  const white = '#effaf5';
+  // Vạch kẻ sân sắc nét
+  const white = th.line;
   for (const y of [424, 436, 502, 516]) quad(LEFT, RIGHT, y-1.2, y+1.5, white);
   for (const x of [LEFT, LEFT+46, NET-112, NET+112, RIGHT-46, RIGHT]) quad(x-1.9, x+1.9, 424, 516, white);
   quad(LEFT, NET-112, 468, 470.5, white);
   quad(NET+112, RIGHT, 468, 470.5, white);
 
-  c.save(); c.globalAlpha = 0.12; c.fillStyle = '#ffffff';
-  c.font = '800 12px "Be Vietnam Pro",system-ui,sans-serif';
-  c.fillText('VUA CẦU LÔNG', NET - 185, 486);
-  c.fillText('WORLD TOUR', NET + 185, 486);
+  c.save(); c.globalAlpha = 0.16; c.fillStyle = '#ffffff';
+  c.font = '800 11px "Be Vietnam Pro",system-ui,sans-serif';
+  c.fillText(th.tname.slice(0, 20), NET - 185, 486);
+  c.fillText(th.tgrade.slice(0, 20), NET + 185, 486);
   c.restore();
 }
-
 function line(pts, w, col){ cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); pts.forEach((p,i)=> i ? cx.lineTo(p[0],p[1]) : cx.moveTo(p[0],p[1])); cx.stroke(); }
 function joint(ax,ay,bx,by,l1,l2,bend){
   const d = clamp(Math.hypot(bx-ax,by-ay), .1, l1+l2-.1), base = Math.atan2(by-ay,bx-ax);
@@ -2885,17 +2932,23 @@ function drawAthlete(f, now){
   cx.translate(f.x, yDraw); cx.scale(f.dir*scDraw, scDraw);
   if (f.dive > 0) { cx.translate(0, -18); cx.rotate(0.75 * (f.dive / .34)); cx.translate(0, 18); }
 
-  // Tỉ lệ VĐV trưởng thành thực tế (~7 đầu)
+  // Tỉ lệ VĐV trưởng thành thực tế (~7 đầu) & cơ sinh học cầu lông
+  const dur = f.swingDur || .38;
+  const prog = f.swing > 0 ? clamp(1 - f.swing/dur, 0, 1) : 0;
+  const p1 = Math.min(1, prog / .52);
+  const e = prog < .52 ? (p1 < .5 ? 4*p1*p1*p1 : 1 - Math.pow(-2*p1 + 2, 3)/2) : Math.max(0, 1 - (prog - .52) / .48);
   const fwd = f.vx * f.dir / 300;
-  const bob = air ? 0 : speed > .1 ? Math.abs(Math.sin(f.run))*3.5 : Math.sin(now/330 + f.i*2)*1.3;
-  const lunge = f.swing > 0 && f.under && !air ? 10 : 0;
-  const smashPose = (f.swing > 0 && !f.under) || (air && f.want === 'smash');
-  const hip = [lunge*.45, -58 + bob + lunge];
-  const sho = [hip[0] + 6 + fwd*8.5 + lunge*.5 - (smashPose ? 2 : 0), hip[1] - 41];
+  const crouch = air ? 0 : (speed > .12 ? 4.5 : 3.2);
+  const bob = air ? 0 : speed > .12 ? Math.abs(Math.sin(f.run))*3.8 : Math.sin(now/330 + f.i*2)*1.1;
+  const lunge = f.swing > 0 && f.under && !air ? Math.sin(Math.min(1, prog*1.25)*Math.PI)*13 : 0;
+  const torsoSnap = (f.swing > 0 && !f.under) ? (-6 + e*16) : (f.want || (air && f.vy < 0) ? -5 : 0);
+  const hip = [lunge*.55, -58 + crouch + bob + lunge];
+  const sho = [hip[0] + 6 + fwd*10 + lunge*.55 + torsoSnap, hip[1] - 40 + Math.abs(torsoSnap)*.15];
 
+  const scissor = air && f.swing > 0 && !f.under ? e : 0;
   const foot = (phase, home) => air
-    ? [home*.55 - 9, -12 - (home > 0 ? 12 : 3)]
-    : [home + Math.sin(f.run+phase)*21*speed + (home > 0 ? lunge*1.7 : 0), -3 - Math.max(0, Math.cos(f.run+phase))*13*speed];
+    ? [home*.5 - 10 + (home > 0 ? scissor*22 : -scissor*14), -13 - (home > 0 ? 13 - scissor*6 : 4 + scissor*4)]
+    : [home + Math.sin(f.run+phase)*23*speed + (home > 0 ? lunge*1.85 : -lunge*.9), -3 - Math.max(0, Math.cos(f.run+phase))*14*speed];
 
   cx.lineCap = 'round'; cx.lineJoin = 'round';
 
@@ -2920,47 +2973,56 @@ function drawAthlete(f, now){
     cx.restore();
   };
 
-  // Tay cầm vợt: động học co-duỗi tự nhiên + vẩy cổ tay theo pha đánh
-  const prog = f.swing > 0 ? clamp(1 - f.swing/.26, 0, 1) : 0;
-  const e = prog < .5 ? 4*prog*prog*prog : 1 - Math.pow(-2*prog + 2, 3)/2;
-  let ang, reach = 29, wristLag = -.42;
+  // Tay cầm vợt: mở vai kéo tay -> quật cổ tay chạm cầu -> theo đà & thu tay về tư thế thủ
+  const readyAng = -.42 + Math.sin(f.run)*.20*speed + Math.sin(now/320+f.i)*.05;
+  const readyReach = 28 - speed*2 + Math.sin(now/320+f.i)*.8;
+  const readyWrist = -.62 + Math.sin(f.run)*.10*speed;
+  let ang, reach = 28, wristLag = -.42;
   if (f.swing > 0) {
-    if (f.under) {
-      ang = 2.15 - e*2.55;
-      reach = 26 + Math.sin(Math.min(1, prog*1.2)*Math.PI)*12;
-      wristLag = .38 - e*.82;
+    if (prog < .52) {
+      if (f.under) {
+        ang = 2.05 - e*2.42;
+        reach = 26 + Math.sin(Math.min(1, p1*1.15)*Math.PI)*13;
+        wristLag = .38 - e*.88;
+      } else {
+        ang = -2.78 + e*3.45;
+        reach = 22 + Math.sin(Math.min(1, p1*1.18)*Math.PI)*19;
+        wristLag = -.95 + e*1.52; // cổ tay giữ trễ lúc mở vai rồi quật mạnh qua điểm chạm
+      }
     } else {
-      ang = -2.55 + e*3.12;
-      reach = 24 + Math.sin(Math.min(1, prog*1.25)*Math.PI)*15;
-      wristLag = -.68 + e*1.12; // cổ tay giữ trễ lúc vung rồi vẩy mạnh qua điểm chạm
+      const p2 = (prog - .52) / .48;
+      const r = 1 - Math.pow(1 - p2, 2);
+      const endAng = f.under ? -.37 : .67;
+      const endWrist = f.under ? -.50 : .57;
+      ang = endAng + (readyAng - endAng) * r;
+      reach = 27 + (readyReach - 27) * r;
+      wristLag = endWrist + (readyWrist - endWrist) * r;
     }
   } else if (f.want || air) {
-    ang = -2.35; reach = 25; wristLag = -.55;
+    ang = -2.55; reach = 24; wristLag = -.78;
   } else if (M.state === 'serve' && M.server === f.i) {
     ang = 1.65; reach = 27; wristLag = -.45;
   } else {
-    ang = -.38 + Math.sin(f.run)*.18*speed + Math.sin(now/320+f.i)*.05;
-    reach = 29 - speed*2 + Math.sin(now/320+f.i)*.8;
-    wristLag = -.58 + Math.sin(f.run)*.10*speed;
+    ang = readyAng; reach = readyReach; wristLag = readyWrist;
   }
 
   const hand = [sho[0]+Math.cos(ang)*reach, sho[1]+Math.sin(ang)*reach];
   const elbow = joint(sho[0], sho[1], hand[0], hand[1], 21, 20, f.under ? -1 : 1);
   const rAng = ang + wristLag;
 
-  // Tay thăng bằng phía sau (giơ ngắm cầu khi chuẩn bị, kéo thu về tạo lực xoay thân khi đập, duỗi sau khi rướn)
+  // Tay thăng bằng phía sau (giơ ngắm cầu khi chuẩn bị, kéo gập tạo mô-men xoắn khi đập, duỗi giữ thăng bằng khi rướn)
   const bSho = [sho[0]-5, sho[1]+2];
   let bh;
   if (f.swing > 0) {
     bh = f.under
-      ? [sho[0]-26 - e*4, sho[1]-4 + e*6]
-      : [sho[0]-10 - e*12, sho[1]+6 + e*16];
+      ? [sho[0]-24 - e*6, sho[1]-2 + e*8]
+      : [sho[0]+12 - e*26, sho[1]-20 + e*36];
   } else if (air || f.want) {
-    bh = [sho[0]+15, sho[1]-25];
+    bh = [sho[0]+16, sho[1]-25];
   } else if (M.state === 'intro' && (f.vx !== 0 || f.introD > 0)) {
     bh = [sho[0]+14, sho[1]-22 + Math.sin(now/130 + f.i)*4]; // vẫy tay chào khán giả khi từ hầm bước ra
   } else {
-    bh = [sho[0]-15 - Math.sin(f.run)*13*speed, sho[1]+20 - Math.abs(Math.cos(f.run))*4*speed];
+    bh = [sho[0]-15 - Math.sin(f.run)*14*speed, sho[1]+18 - Math.abs(Math.cos(f.run))*5*speed];
   }
   const be = joint(bSho[0], bSho[1], bh[0], bh[1], 20, 19, -1);
   const bSlv = [bSho[0] + (be[0]-bSho[0])*.52, bSho[1] + (be[1]-bSho[1])*.52];
@@ -3072,8 +3134,8 @@ function drawAthlete(f, now){
     line([[hd[0]+3.6, hd[1]+5.2], [hd[0]+7.5, hd[1]+4.8]], 1.2, '#8a4638');
   }
 
-  // Vệt vung vợt đa tầng
-  if (f.swing > 0) {
+  // Vệt vung vợt đa tầng (chỉ hiện trong pha vung tới)
+  if (f.swing > 0 && prog < .52) {
     const a0 = f.under ? ang : ang - 1.05, a1 = f.under ? ang + 1.05 : ang;
     const isSup = f.swingKind === 'super', isSm = /smash/.test(f.swingKind);
     cx.strokeStyle = isSup ? 'rgba(180,120,255,0.42)' : isSm ? 'rgba(255,140,30,0.38)' : 'rgba(170,230,255,0.24)';
@@ -4067,6 +4129,7 @@ function guestStep(dt){
   if (now - lastPing > 2000) { lastPing = now; netSend({t:'ping', ts:now}); }
   if ((guestKeys.l || guestKeys.r) && now - lastKeySync > 80) { lastKeySync = now; netSend({t:'k', l:guestKeys.l, r:guestKeys.r}); }
   for (const f of M.f) {
+    f.cool = Math.max(0, (f.cool || 0) - dt);
     f.swing = Math.max(0, f.swing - dt);
     f.dive = Math.max(0, (f.dive || 0) - dt);
     if (f.i === 1 && M.state === 'rally') {
@@ -4107,7 +4170,7 @@ function applySnap(d){
     if (Math.hypot(nx - f.x, ny - f.y) > 95) { f.x = nx; f.y = ny; }
     f.tx = nx; f.ty = ny;
     if (i === 0 || M.state !== 'rally') { f.vx = nvx; f.vy = nvy; }
-    f.swing = Math.max(f.swing, sw); f.swingKind = sk; f.under = !!un; f.run = rn; f.energy = en; f.power = pw; f.dive = dv || 0;
+    if (sw > f.swing) { f.swing = sw; f.swingDur = /smash|super|netkill/.test(sk) ? .44 : sk === 'drop' ? .34 : .38; } f.swingKind = sk; f.under = !!un; f.run = rn; f.energy = en; f.power = pw; f.dive = dv || 0;
   });
   const s = M.shuttle, [sx, sy, svx, svy, slv, sht, skd] = d.sh;
   const lead = slv && netPingMs ? Math.min(0.06, netPingMs / 2000) : 0;
