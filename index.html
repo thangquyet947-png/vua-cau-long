@@ -2123,10 +2123,21 @@ function setupServe(){
 function holdShuttle(){ const f = M.f[M.server]; Object.assign(M.shuttle, {x:f.x+f.dir*30, y:FLOOR-78, vx:f.dir, vy:3}); }
 function say(msg, t=1){ M.msg = msg; M.msgT = t; }
 
+let guestPid = 0, lastHostPid = 0;
 function press(i, act){
   if (!M || M.paused || M.state === 'over') return;
   if (M.state === 'intro') { skipIntro(); return; }
-  if (M.net === 'guest') return netSend({t:'p', a:act});
+  if (M.net === 'guest') {
+    const pid = ++guestPid;
+    netSend({t:'p', a:act, id:pid});
+    setTimeout(() => netSend({t:'p', a:act, id:pid}), 28);
+    const gf = M.f[1];
+    if (gf) {
+      if (act === 'jump' && gf.y >= FLOOR) { gf.vy = -(470 + gf.st.jump*1.5) * (.82 + .18*gf.energy/100); gf.y -= 1; SFX.jump(); }
+      else if (act !== 'jump' && gf.cool <= 0) { gf.swing = .22; gf.swingKind = act; SFX.swish(); }
+    }
+    return;
+  }
   const f = M.f[i];
   if (!f || !f.human) return;
   if (act === 'jump') jump(f);
@@ -2315,7 +2326,7 @@ function finish(w){
     : `${M.score[0]} - ${M.score[1]}`;
   const stBox = statsHtml();
   const again = ['Đấu lại', () => startMatch(M.mode), true], menu = ['Menu', () => show('home')];
-  if (M.net) { netSend({t:'over', w, sc:[...M.score], ms:M.mstats, mr:M.maxRally}); return overlay(`${M.f[w].p.flag} ${M.f[w].p.name} thắng!`, line + stBox, [['Đấu lại', hostStart, true], ['Menu', leaveOnline]]); }
+  if (M.net) { const opkt = {t:'over', oid:netMatchId, w, sc:[...M.score], ms:M.mstats, mr:M.maxRally}; netSend(opkt); setTimeout(() => netSend(opkt), 90); setTimeout(() => netSend(opkt), 220); return overlay(`${M.f[w].p.flag} ${M.f[w].p.name} thắng!`, line + stBox, [['Đấu lại', hostStart, true], ['Menu', leaveOnline]]); }
   if (M.mode === 'two') return overlay(`${M.f[w].p.flag} ${M.f[w].p.name} thắng!`, line + stBox, [again, menu]);
   const gain = stipend() + (won ? 450 : 90) + M.score[0]*(won ? 20 : 10);
   save.coins += gain; save[won ? 'wins' : 'losses']++; save.rep = Math.min(100, save.rep + (won ? 6 : 2));
@@ -3954,17 +3965,18 @@ function netSend(o){ try { if (net && net.conn && net.conn.open) net.conn.send(o
 function netClose(){ if (net) { try { net.peer.destroy(); } catch (e) {} } net = null; }
 function leaveOnline(){ netClose(); show('home'); }
 const guestKeys = {l:0, r:0};
-let netSeq = 0, lastRecvSeq = -1, lastHudKey = '', lastPing = 0, netPingMs = 0;
+let netSeq = 0, lastRecvSeq = -1, lastHudKey = '', lastPing = 0, netPingMs = 0, lastKeySync = 0, netMatchId = 0, guestMatchId = 0, guestOverId = 0, helloTimer = null;
 function setKey(p, a, v){
   v = v ? 1 : 0;
   if (v && M && M.state === 'intro') { skipIntro(); return; }
   if (M && M.net === 'guest') {
     if (guestKeys[a] === v) return;
     guestKeys[a] = v;
-    netSend({t:'k', a, v});
+    netSend({t:'k', l:guestKeys.l, r:guestKeys.r});
   } else keys[p][a] = v;
 }
 function netDropped(){
+  if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
   if (!net) return;
   if (M && M.net) { M.state = 'over'; overlay('MẤT KẾT NỐI', 'Đối thủ đã thoát hoặc mất mạng.', [['Menu', leaveOnline, true]]); }
   else { net.conn = null; olSay('Người chơi đã thoát.'); }
@@ -3975,23 +3987,41 @@ function hostStart(){
   if (g.prof) profs.net_g = {...cleanProf(g.prof), id:'net_g'};
   Object.assign(netProfiles, profs);
   const ids = [h.prof ? 'net_h' : h.id, g.prof ? 'net_g' : g.id];
-  netSeq = 0; lastHudKey = '';
+  netSeq = 0; lastHudKey = ''; lastHostPid = 0; netMatchId++;
   startMatch('two', {net:'host', me:0, ids});
-  netSend({t:'start', ids, target:M.target, profs});
+  const spkt = {t:'start', mid:netMatchId, ids, target:M.target, profs};
+  netSend(spkt);
+  setTimeout(() => netSend(spkt), 90);
+  setTimeout(() => netSend(spkt), 220);
 }
 function hostRecv(d){
   if (!d) return;
-  if (d.t === 'hello') { net.guest = {id:String(d.id), prof:d.prof && typeof d.prof === 'object' ? d.prof : null}; hostStart(); }
+  if (d.t === 'hello') {
+    if (!net.guest) { net.guest = {id:String(d.id), prof:d.prof && typeof d.prof === 'object' ? d.prof : null}; hostStart(); }
+    else if (M && M.net === 'host' && netMatchId) {
+      const h = myShare(), g = net.guest, profs = {};
+      if (h.prof) profs.net_h = {...h.prof, id:'net_h'};
+      if (g.prof) profs.net_g = {...cleanProf(g.prof), id:'net_g'};
+      netSend({t:'start', mid:netMatchId, ids:[h.prof ? 'net_h' : h.id, g.prof ? 'net_g' : g.id], target:M.target, profs});
+    }
+  }
   else if (d.t === 'ping') netSend({t:'pong', ts:d.ts});
   else if (!M || M.net !== 'host') return;
   else if (d.t === 'skip') skipIntro();
-  else if (d.t === 'k' && (d.a === 'l' || d.a === 'r')) keys[1][d.a] = d.v ? 1 : 0;
-  else if (d.t === 'p' && ['jump','drop','clear','smash'].includes(d.a)) press(1, d.a);
+  else if (d.t === 'k') { keys[1].l = d.l ? 1 : 0; keys[1].r = d.r ? 1 : 0; }
+  else if (d.t === 'p' && ['jump','drop','clear','smash'].includes(d.a)) {
+    if (d.id && d.id <= lastHostPid) return;
+    if (d.id) lastHostPid = d.id;
+    press(1, d.a);
+  }
 }
 function guestRecv(d){
   if (!d) return;
   if (d.t === 'start') {
-    lastRecvSeq = -1; lastHudKey = ''; guestKeys.l = guestKeys.r = 0;
+    if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+    if (d.mid && d.mid === guestMatchId) return;
+    guestMatchId = d.mid || (guestMatchId + 1);
+    lastRecvSeq = -1; lastHudKey = ''; guestKeys.l = guestKeys.r = 0; guestPid = 0;
     Object.assign(netProfiles, d.profs || {});
     startMatch('two', {net:'guest', me:1, ids:d.ids});
     M.target = d.target; hud();
@@ -3999,12 +4029,17 @@ function guestRecv(d){
   else if (d.t === 'pong') { netPingMs = Math.max(1, Math.round(performance.now() - d.ts)); }
   else if (!M || M.net !== 'guest') return;
   else if (d.t === 's') applySnap(d);
-  else if (d.t === 'over') { M.state = 'over'; maybePostMatchCall(); M.score = d.sc; if (d.ms) M.mstats = d.ms; if (d.mr !== undefined) M.maxRally = d.mr; hud(); overlay(`${M.f[d.w].p.flag} ${M.f[d.w].p.name} thắng!`, `${d.sc[0]} - ${d.sc[1]}` + statsHtml(), [['Menu', leaveOnline, true]]); }
+  else if (d.t === 'over') {
+    if (d.oid && d.oid === guestOverId) return;
+    guestOverId = d.oid || (guestOverId + 1);
+    M.state = 'over'; maybePostMatchCall(); M.score = d.sc; if (d.ms) M.mstats = d.ms; if (d.mr !== undefined) M.maxRally = d.mr; hud();
+    overlay(`${M.f[d.w].p.flag} ${M.f[d.w].p.name} thắng!`, `${d.sc[0]} - ${d.sc[1]}` + statsHtml(), [['Menu', leaveOnline, true]]);
+  }
 }
 function netTick(now){
-  if (now - lastSnap < 28) return;
+  if (now - lastSnap < 25) return;
   const dc = net && net.conn && net.conn.dataChannel;
-  if (dc && dc.bufferedAmount > 8192) return;
+  if (dc && dc.bufferedAmount > 4096) return;
   lastSnap = now;
   const s = M.shuttle, r = Math.round, r2 = v => Math.round(v*100)/100;
   const fa = f => [r(f.x), r(f.y), r(f.vx), r(f.vy), r2(f.swing), f.swingKind, f.under?1:0, r2(f.run), r(f.energy), r(f.power), r2(f.dive)];
@@ -4030,11 +4065,17 @@ function guestStep(dt){
   for (let i=M.fx.length-1;i>=0;i--){ const p = M.fx[i]; p.t -= dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += p.g*dt; if (p.t <= 0) M.fx.splice(i,1); }
   const now = performance.now();
   if (now - lastPing > 2000) { lastPing = now; netSend({t:'ping', ts:now}); }
+  if ((guestKeys.l || guestKeys.r) && now - lastKeySync > 80) { lastKeySync = now; netSend({t:'k', l:guestKeys.l, r:guestKeys.r}); }
   for (const f of M.f) {
     f.swing = Math.max(0, f.swing - dt);
     f.dive = Math.max(0, (f.dive || 0) - dt);
-    f.x += f.vx * dt;
-    if (f.tx !== undefined) { f.x += (f.tx - f.x) * Math.min(1, 16 * dt); }
+    if (f.i === 1 && M.state === 'rally') {
+      const mv = guestKeys.r - guestKeys.l;
+      const top = (250 + f.st.speed*1.6) * (.72 + .28*f.energy/100);
+      f.vx += (mv*top - f.vx) * Math.min(1, 16*dt);
+    }
+    f.x = clamp(f.x + f.vx * dt, f.i ? NET+34 : 36, f.i ? W-36 : NET-34);
+    if (f.tx !== undefined) { f.x += (f.tx - f.x) * Math.min(1, (f.i === 1 ? 10 : 18) * dt); }
     if (f.y < FLOOR || f.vy < 0) {
       f.vy += 1650 * dt; f.y += f.vy * dt;
       if (f.y >= FLOOR) { f.y = FLOOR; f.vy = 0; }
@@ -4064,13 +4105,16 @@ function applySnap(d){
     const f = M.f[i];
     const [nx, ny, nvx, nvy, sw, sk, un, rn, en, pw, dv] = a;
     if (Math.hypot(nx - f.x, ny - f.y) > 95) { f.x = nx; f.y = ny; }
-    f.tx = nx; f.ty = ny; f.vx = nvx; f.vy = nvy;
-    f.swing = sw; f.swingKind = sk; f.under = !!un; f.run = rn; f.energy = en; f.power = pw; f.dive = dv || 0;
+    f.tx = nx; f.ty = ny;
+    if (i === 0 || M.state !== 'rally') { f.vx = nvx; f.vy = nvy; }
+    f.swing = Math.max(f.swing, sw); f.swingKind = sk; f.under = !!un; f.run = rn; f.energy = en; f.power = pw; f.dive = dv || 0;
   });
   const s = M.shuttle, [sx, sy, svx, svy, slv, sht, skd] = d.sh;
-  const dist = Math.hypot(sx - s.x, sy - s.y);
-  if (!slv || dist > 60) { s.x = sx; s.y = sy; }
-  else { s.x += (sx - s.x) * 0.65; s.y += (sy - s.y) * 0.65; }
+  const lead = slv && netPingMs ? Math.min(0.06, netPingMs / 2000) : 0;
+  const px = sx + svx * lead, py = Math.min(FLOOR, sy + svy * lead);
+  const dist = Math.hypot(px - s.x, py - s.y);
+  if (!slv || dist > 55) { s.x = px; s.y = py; }
+  else { s.x += (px - s.x) * 0.35; s.y += (py - s.y) * 0.35; }
   s.vx = svx; s.vy = svy; s.live = !!slv; s.hitter = sht; s.kind = skd;
   if (d.ev) d.ev.forEach(e => SFX[e[0]] && SFX[e[0]](...e.slice(1)));
   const hk = `${M.state}|${M.score[0]}-${M.score[1]}|${M.server}|${netPingMs}`;
@@ -4152,8 +4196,15 @@ $('olJoin').onclick = () => {
   }, 15000);
   peer.on('error', e => { clearTimeout(timer); olSay(e.type === 'peer-unavailable' ? 'Không tìm thấy phòng ' + code : 'Lỗi mạng: ' + e.type); });
   peer.on('open', () => {
-    const c = peer.connect('vcl-' + code, {serialization:'json'});
-    c.on('open', () => { clearTimeout(timer); me.conn = c; c.send({t:'hello', ...myShare()}); olSay('Đã vào phòng! Chờ chủ phòng bắt đầu...'); });
+    const c = peer.connect('vcl-' + code, {serialization:'json', reliable:false});
+    c.on('open', () => {
+      clearTimeout(timer); me.conn = c;
+      const sendHello = () => c.open && c.send({t:'hello', ...myShare()});
+      sendHello();
+      if (helloTimer) clearInterval(helloTimer);
+      helloTimer = setInterval(sendHello, 350);
+      olSay('Đã vào phòng! Chờ chủ phòng bắt đầu...');
+    });
     c.on('data', guestRecv); c.on('close', netDropped);
   });
 };
