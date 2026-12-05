@@ -3542,7 +3542,7 @@ let last = performance.now(), acc = 0;
 function loop(now){
   const d = Math.min(.05, (now-last)/1000); last = now;
   if ($('match').classList.contains('active') && M) {
-    if (M.net === 'guest') meters();
+    if (M.net === 'guest') { if (!M.paused && M.state !== 'over') guestStep(d); meters(); }
     else if (!M.paused && M.state !== 'over') { if (M.slow > 0) M.slow = Math.max(0, M.slow - d); const ts = M.slow > 0 ? 0.32 : (M.tut ? .75 : 1); acc += d * ts; while (acc >= DT) { update(DT); acc -= DT; } meters(); if (M.net === 'host') netTick(now); }
     render(now);
   }
@@ -3581,7 +3581,7 @@ function hud(){
   $('info').innerHTML = M.tut ? 'HƯỚNG DẪN'
     : M.mode === 'practice' ? 'LUYỆN TẬP<br>chuỗi / kỷ lục'
     : M.mode === 'tour' ? `${esc(M.tour.grade)} • ${tourRoundNames(M.tour)[save.run ? save.run.round : 0]}<br>${setNum}${gpBadge}`
-    : `${M.target} ĐIỂM • ${M.mode === 'two' ? (M.net ? 'ONLINE' : '2 NGƯỜI') : DIFF[M.diff].name.toUpperCase()}${gpBadge}`;
+    : `${M.target} ĐIỂM • ${M.mode === 'two' ? (M.net ? ('ONLINE' + (netPingMs ? ' ' + netPingMs + 'ms' : '')) : '2 NGƯỜI') : DIFF[M.diff].name.toUpperCase()}${gpBadge}`;
 }
 function meters(){ M.f.forEach((f,i) => { $('e'+i).style.width = f.energy+'%'; const p = $('p'+i); p.firstElementChild.style.width = f.power+'%'; p.classList.toggle('full', f.power >= 100); }); }
 function buildPads(){
@@ -3953,7 +3953,17 @@ const olSay = (t) => { $('olStatus').textContent = t; };
 function netSend(o){ try { if (net && net.conn && net.conn.open) net.conn.send(o); } catch (e) {} }
 function netClose(){ if (net) { try { net.peer.destroy(); } catch (e) {} } net = null; }
 function leaveOnline(){ netClose(); show('home'); }
-function setKey(p, a, v){ if (v && M && M.state === 'intro') { skipIntro(); return; } if (M && M.net === 'guest') netSend({t:'k', a, v}); else keys[p][a] = v; }
+const guestKeys = {l:0, r:0};
+let netSeq = 0, lastRecvSeq = -1, lastHudKey = '', lastPing = 0, netPingMs = 0;
+function setKey(p, a, v){
+  v = v ? 1 : 0;
+  if (v && M && M.state === 'intro') { skipIntro(); return; }
+  if (M && M.net === 'guest') {
+    if (guestKeys[a] === v) return;
+    guestKeys[a] = v;
+    netSend({t:'k', a, v});
+  } else keys[p][a] = v;
+}
 function netDropped(){
   if (!net) return;
   if (M && M.net) { M.state = 'over'; overlay('MẤT KẾT NỐI', 'Đối thủ đã thoát hoặc mất mạng.', [['Menu', leaveOnline, true]]); }
@@ -3965,12 +3975,14 @@ function hostStart(){
   if (g.prof) profs.net_g = {...cleanProf(g.prof), id:'net_g'};
   Object.assign(netProfiles, profs);
   const ids = [h.prof ? 'net_h' : h.id, g.prof ? 'net_g' : g.id];
+  netSeq = 0; lastHudKey = '';
   startMatch('two', {net:'host', me:0, ids});
   netSend({t:'start', ids, target:M.target, profs});
 }
 function hostRecv(d){
   if (!d) return;
   if (d.t === 'hello') { net.guest = {id:String(d.id), prof:d.prof && typeof d.prof === 'object' ? d.prof : null}; hostStart(); }
+  else if (d.t === 'ping') netSend({t:'pong', ts:d.ts});
   else if (!M || M.net !== 'host') return;
   else if (d.t === 'skip') skipIntro();
   else if (d.t === 'k' && (d.a === 'l' || d.a === 'r')) keys[1][d.a] = d.v ? 1 : 0;
@@ -3978,29 +3990,91 @@ function hostRecv(d){
 }
 function guestRecv(d){
   if (!d) return;
-  if (d.t === 'start') { Object.assign(netProfiles, d.profs || {}); startMatch('two', {net:'guest', me:1, ids:d.ids}); M.target = d.target; hud(); }
+  if (d.t === 'start') {
+    lastRecvSeq = -1; lastHudKey = ''; guestKeys.l = guestKeys.r = 0;
+    Object.assign(netProfiles, d.profs || {});
+    startMatch('two', {net:'guest', me:1, ids:d.ids});
+    M.target = d.target; hud();
+  }
+  else if (d.t === 'pong') { netPingMs = Math.max(1, Math.round(performance.now() - d.ts)); }
   else if (!M || M.net !== 'guest') return;
   else if (d.t === 's') applySnap(d);
   else if (d.t === 'over') { M.state = 'over'; maybePostMatchCall(); M.score = d.sc; if (d.ms) M.mstats = d.ms; if (d.mr !== undefined) M.maxRally = d.mr; hud(); overlay(`${M.f[d.w].p.flag} ${M.f[d.w].p.name} thắng!`, `${d.sc[0]} - ${d.sc[1]}` + statsHtml(), [['Menu', leaveOnline, true]]); }
 }
 function netTick(now){
-  if (now - lastSnap < 33) return; lastSnap = now;
-  const s = M.shuttle, fa = (f) => [f.x, f.y, f.vx, f.vy, f.swing, f.swingKind, f.under, f.run, f.energy, f.power, f.dive];
-  netSend({t:'s', st:M.state, sc:M.score, sets:M.sets, shst:M.setHistory, sv:M.server, m:M.msg, mt:M.msgT, sk:M.shake, ns:M.netShake,
-    bn:M.banner, um:M.ump, ls:M.lastSmash, ms:M.mstats, mr:M.maxRally, shot:M.shot,
-    f:M.f.map(fa), sh:[s.x, s.y, s.vx, s.vy, s.live, s.hitter, s.kind], ev:M.evq.splice(0)});
+  if (now - lastSnap < 28) return;
+  const dc = net && net.conn && net.conn.dataChannel;
+  if (dc && dc.bufferedAmount > 8192) return;
+  lastSnap = now;
+  const s = M.shuttle, r = Math.round, r2 = v => Math.round(v*100)/100;
+  const fa = f => [r(f.x), r(f.y), r(f.vx), r(f.vy), r2(f.swing), f.swingKind, f.under?1:0, r2(f.run), r(f.energy), r(f.power), r2(f.dive)];
+  const pkt = {
+    t:'s', q:++netSeq, st:M.state, sc:M.score, sv:M.server, shot:M.shot,
+    f:M.f.map(fa), sh:[r(s.x), r(s.y), r(s.vx), r(s.vy), s.live?1:0, s.hitter, s.kind]
+  };
+  if (M.msgT > 0) { pkt.m = M.msg; pkt.mt = r2(M.msgT); }
+  if (M.shake > 0.2) pkt.sk = r2(M.shake);
+  if (M.netShake > 0.05) pkt.ns = r2(M.netShake);
+  if (M.banner) pkt.bn = M.banner;
+  if (M.ump) pkt.um = M.ump;
+  if (M.lastSmash) pkt.ls = M.lastSmash;
+  if (M.evq.length) pkt.ev = M.evq.splice(0);
+  netSend(pkt);
+}
+function guestStep(dt){
+  M.msgT -= dt; M.shake = Math.max(0, M.shake - 40*dt); M.netShake = Math.max(0, M.netShake - 3.2*dt);
+  if (M.lastSmash) { M.lastSmash.t -= dt; if (M.lastSmash.t <= 0) M.lastSmash = null; }
+  if (M.banner) { M.banner.t -= dt; if (M.banner.t <= 0) M.banner = null; }
+  if (M.ump) { M.ump.t -= dt; if (M.ump.t <= 0) M.ump = null; }
+  for (let i=M.rings.length-1;i>=0;i--){ const g = M.rings[i]; g.t -= dt; if (g.t <= 0) M.rings.splice(i,1); }
+  for (let i=M.fx.length-1;i>=0;i--){ const p = M.fx[i]; p.t -= dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += p.g*dt; if (p.t <= 0) M.fx.splice(i,1); }
+  const now = performance.now();
+  if (now - lastPing > 2000) { lastPing = now; netSend({t:'ping', ts:now}); }
+  for (const f of M.f) {
+    f.swing = Math.max(0, f.swing - dt);
+    f.dive = Math.max(0, (f.dive || 0) - dt);
+    f.x += f.vx * dt;
+    if (f.tx !== undefined) { f.x += (f.tx - f.x) * Math.min(1, 16 * dt); }
+    if (f.y < FLOOR || f.vy < 0) {
+      f.vy += 1650 * dt; f.y += f.vy * dt;
+      if (f.y >= FLOOR) { f.y = FLOOR; f.vy = 0; }
+    } else if (f.ty !== undefined) {
+      f.y += (f.ty - f.y) * Math.min(1, 16 * dt);
+    }
+    f.run += Math.abs(f.vx) * dt * .055;
+  }
+  if (M.state === 'rally' && M.shuttle.live) {
+    const s = M.shuttle;
+    stepShuttle(s, dt);
+    if (s.y > FLOOR) s.y = FLOOR;
+    M.trail.push({x:s.x, y:s.y}); if (M.trail.length > 20) M.trail.shift();
+  } else if (M.state === 'serve') {
+    holdShuttle();
+  }
 }
 function applySnap(d){
   if (M.state === 'over') return;
-  M.state = d.st; M.score = d.sc; if (d.sets) M.sets = d.sets; if (d.shst) M.setHistory = d.shst;
-  M.server = d.sv; M.msg = d.m; M.msgT = d.mt; M.shake = d.sk; M.netShake = d.ns || 0;
+  if (d.q !== undefined) { if (d.q <= lastRecvSeq) return; lastRecvSeq = d.q; }
+  M.state = d.st; M.score = d.sc; M.server = d.sv;
+  if (d.shot !== undefined) M.shot = d.shot;
+  if (d.m !== undefined) { M.msg = d.m; M.msgT = d.mt; }
+  M.shake = d.sk || 0; M.netShake = d.ns || 0;
   M.banner = d.bn || null; M.ump = d.um || null; M.lastSmash = d.ls || null;
-  if (d.ms) M.mstats = d.ms; if (d.mr !== undefined) M.maxRally = d.mr; if (d.shot !== undefined) M.shot = d.shot;
-  d.f.forEach((a, i) => { const f = M.f[i]; [f.x, f.y, f.vx, f.vy, f.swing, f.swingKind, f.under, f.run, f.energy, f.power, f.dive] = a; f.dive = f.dive || 0; });
-  const s = M.shuttle; [s.x, s.y, s.vx, s.vy, s.live, s.hitter, s.kind] = d.sh;
-  M.trail.push({x:s.x, y:s.y}); if (M.trail.length > 20) M.trail.shift();
-  d.ev.forEach(e => SFX[e[0]] && SFX[e[0]](...e.slice(1)));
-  hud();
+  d.f.forEach((a, i) => {
+    const f = M.f[i];
+    const [nx, ny, nvx, nvy, sw, sk, un, rn, en, pw, dv] = a;
+    if (Math.hypot(nx - f.x, ny - f.y) > 95) { f.x = nx; f.y = ny; }
+    f.tx = nx; f.ty = ny; f.vx = nvx; f.vy = nvy;
+    f.swing = sw; f.swingKind = sk; f.under = !!un; f.run = rn; f.energy = en; f.power = pw; f.dive = dv || 0;
+  });
+  const s = M.shuttle, [sx, sy, svx, svy, slv, sht, skd] = d.sh;
+  const dist = Math.hypot(sx - s.x, sy - s.y);
+  if (!slv || dist > 60) { s.x = sx; s.y = sy; }
+  else { s.x += (sx - s.x) * 0.65; s.y += (sy - s.y) * 0.65; }
+  s.vx = svx; s.vy = svy; s.live = !!slv; s.hitter = sht; s.kind = skd;
+  if (d.ev) d.ev.forEach(e => SFX[e[0]] && SFX[e[0]](...e.slice(1)));
+  const hk = `${M.state}|${M.score[0]}-${M.score[1]}|${M.server}|${netPingMs}`;
+  if (hk !== lastHudKey) { lastHudKey = hk; hud(); }
 }
 // ghi lại âm thanh ở máy chủ phòng để khách nghe giống hệt
 for (const k of Object.keys(SFX)) { const fn = SFX[k]; SFX[k] = (...a) => { if (M && M.net === 'host') M.evq.push([k, ...a]); return fn(...a); }; }
